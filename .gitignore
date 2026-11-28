@@ -1,0 +1,10 @@
+# Lista positiva da fundação. Revisar antes de ampliar.
+*
+!/.gitignore
+!/.gitattributes
+!/.editorconfig
+!/README.md
+!/AGENTS.md
+!/SECURITY.md
+!/CONTRIBUTING.md
+!/CHANGELOG.md
