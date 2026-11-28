@@ -9,3 +9,7 @@ O fundador governa acessos, publicação e alterações críticas. Consulte AGEN
 ## Ciclo local V6
 
 O desenvolvimento ocorre exclusivamente nesta árvore. A missão 005 estabelece Git local; 006 e 007 seguem gates sequenciais. GitHub e publicação estão adiados. Nenhuma receita, integração ou execução de agente é presumida.
+
+## Primeira versão local
+
+Aplicação, migrações PostgreSQL e testes da primeira fatia disponíveis. Preparação, contas e início local em [Execução local](docs/execucao-local.md).
