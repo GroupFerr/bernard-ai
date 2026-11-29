@@ -18,12 +18,18 @@ try{pgtool('initdb',['-D',data,'-U',env.PGUSER,'--pwfile='+pwfile,'--auth=scram-
 pgtool('pg_ctl',['start','-w','-D',data,'-l',join(root,'postgres.log'),'-o','-h 127.0.0.1 -p '+env.PGPORT]);
 let server;
 try{
- pgtool('createdb',[env.PGDATABASE]);run(process.execPath,['scripts/migrate.mjs']);run(process.execPath,['scripts/migrate.mjs']);run(process.execPath,['--test','tests/flow.test.mjs']);
+ pgtool('createdb',[env.PGDATABASE]);
+ run(process.execPath,['scripts/migrate.mjs']);run(process.execPath,['scripts/migrate.mjs']);
+ run(process.execPath,['--test','tests/flow.test.mjs']);
+ env.PGDATABASE='bai_browser_'+Date.now();
+ pgtool('createdb',[env.PGDATABASE]);run(process.execPath,['scripts/migrate.mjs']);
  const password=randomBytes(20).toString('hex');
  const db=new pg.Client({host:env.PGHOST,port:+env.PGPORT,user:env.PGUSER,password:secret,database:env.PGDATABASE});
  await db.connect();
  try{await db.query("CREATE ROLE bai_app LOGIN PASSWORD "+pg.escapeLiteral(secret));await db.query(await (await import('node:fs/promises')).readFile('db/runtime-grants.sql','utf8'));
- await db.query('UPDATE accounts SET password_hash=$1 ',[await encodePassword(password)]);}finally{await db.end();}
+ for(const role of ['fundador','analista','revisor']){
+   await db.query('INSERT INTO accounts(login,role,password_hash) VALUES($1,$2,$3)',['teste_'+role,role,await encodePassword(password)]);
+ }}finally{await db.end();}
  server=spawn(process.execPath,['node_modules/next/dist/bin/next','start','-H','127.0.0.1','-p','3317'],{env:{...env,PGUSER:'bai_app'},stdio:'ignore',windowsHide:true});
  const base='http://127.0.0.1:3317';let html='';
  for(let i=0;i<60;i++){try{html=await(await fetch(base)).text();if(html.includes('Acesso institucional'))break;}catch{}await new Promise(r=>setTimeout(r,250));}
@@ -36,7 +42,18 @@ try{
  const page=await(await fetch(base,{headers:{cookie}})).text();assert.ok(page.includes('Atividade operacional'));
  const out=await post(actionId(page),{},cookie);assert.equal(out.status,303);
  assert.ok((await(await fetch(base,{headers:{cookie}})).text()).includes('Acesso institucional'));
- if(process.env.BAI_PLAYWRIGHT)await (await import('../tests/browser.mjs')).browserCheck({base,password,root});
+ if(process.env.BAI_PLAYWRIGHT){
+  const id=await (await import('../tests/browser.mjs')).browserCheck({base,password,root});
+  const check=new pg.Client({host:env.PGHOST,port:+env.PGPORT,user:'bai_app',password:secret,database:env.PGDATABASE});
+  await check.connect();
+  try{
+   const audit=await check.query('SELECT action,role,to_state FROM audit_events JOIN accounts ON accounts.id=actor WHERE task_id=$1 ORDER BY seq',[id]);
+   assert.deepEqual(audit.rows.map(row=>row.action),['registrar','analisar','encaminhar','devolver','analisar','encaminhar','revisar','aprovar']);
+   assert.deepEqual(audit.rows.map(row=>row.role),['analista','analista','analista','revisor','analista','analista','revisor','fundador']);
+   const saved=await check.query('SELECT t.state,t.version FROM tasks t JOIN offers o ON o.id=t.offer_id WHERE t.id=$1',[id]);
+   assert.deepEqual(saved.rows,[{state:'aprovada',version:7}]);
+  }finally{await check.end();}
+ }
  console.log('HTTP real: acesso protegido, login, dashboard e logout verificados.');
 }finally{
  if(server&&server.exitCode===null){const closed=once(server,'exit');server.kill();await closed;}

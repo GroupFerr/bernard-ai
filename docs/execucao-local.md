@@ -11,3 +11,9 @@ Execute em PowerShell a partir de Enterprise, com Node 24 e o pacote portátil P
 Para falha parcial no Initialize, preserve .local/institution. Identifique o último comando bem-sucedido. Confira o banco e o papel no console local do proprietário, execute apenas a etapa faltante, migração versionada e db/runtime-grants.sql. Não execute initdb sobre um cluster existente. O bundle da 005 contém Git e documentação, sem dados operacionais. Uma base com dados reais requer backup PostgreSQL e restauração verificada em ambiente separado.
 
 A lista de tarefas apresenta as cem alterações mais recentes; os indicadores agregam todas as tarefas. Encaminhar e revisar são ações humanas rastreadas. Atribuição a COM-01 ou REV-01 expressa responsabilidade institucional.
+
+## Reproduzir a homologação do Edge
+
+Execute `npm run typecheck` e `npm run build`. Na mesma sessão PowerShell, aponte `$env:BAI_PLAYWRIGHT` para o arquivo absoluto `index.mjs` do Playwright Core já disponível na estação e execute `node scripts/test-local.mjs`. O navegador utilizado é o Microsoft Edge instalado. Confira a mensagem de três papéis e 30 capturas antes de atribuir cobertura ao navegador. Com a variável ausente, o roteiro executa somente a parte de integração e HTTP.
+
+Cada rodada cria um diretório exclusivo em `.local/test-runs`. A integração e o navegador usam bancos sintéticos distintos no mesmo cluster temporário. A inspeção visual usa dez estados em três larguras. As capturas permanecem locais. Consulte [a matriz de validação](validacao-006.md) para rastrear causas, evidências e limites.

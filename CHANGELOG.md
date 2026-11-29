@@ -7,3 +7,7 @@ Documentação de escopo, segurança e contribuição preparada para o primeiro 
 ## Ciclo I
 
 Fundação convertida para versionamento exclusivamente local. Base documental original preservada no primeiro commit.
+
+## 29/11/2026 · Missão 006
+
+Posição estável da área de trabalho durante a abertura e o recolhimento do menu. O teste Edge encontra a ação pelo papel acessível, percorre a devolução e o aceite com três contas sintéticas e confere o histórico no PostgreSQL. Evidências e matriz em [Validação 006](docs/validacao-006.md).
