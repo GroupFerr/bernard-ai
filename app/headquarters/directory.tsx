@@ -11,7 +11,7 @@ export default function Directory({people,divisions,tasks,asOf}:{people:Person[]
   const [busy,start]=useTransition(); const router=useRouter();
   const residents=people.filter(p=>p.floor===floor);
   const selected=residents.find(p=>p.id===person);
-  const pilotLabels:Record<string,string>={queued:'Na fila',review:'Aguardando revisão humana',blocked:'Mandato bloqueado',cancelled:'Cancelado'};
+  const pilotLabels:Record<string,string>={queued:'Na fila',review:'Aguardando revisão humana',blocked:'Mandato bloqueado',cancelled:'Cancelado',aprovada:'Oferta aceita pelo fundador',recusada:'Oferta recusada pelo fundador'};
   const norm=(s:string)=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('pt-BR');
   const matches=(s:string)=>norm(s).includes(norm(query.trim()));
   function go(n:number){select(n);inspect('');}

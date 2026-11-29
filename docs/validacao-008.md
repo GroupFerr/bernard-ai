@@ -1,0 +1,32 @@
+# Missão 008 · Piloto local de ofertas sintéticas
+
+## Operação
+
+Em Rex Command, a sessão do fundador pode criar um piloto sintético, pausar ou liberar a capacidade de Lia, cancelar um item em fila e processar um item por vez. A sessão validada determina o emissor; o servidor escolhe mandato, tarefa, agente, ferramenta e orçamento. O único argumento permitido à ferramenta é um objeto vazio. Revisor e analista continuam com as alçadas do fluxo humano existente.
+
+Para uma base existente, usar o ambiente local do proprietário do banco com a aplicação parada, executar `node scripts/migrate.mjs` e aplicar `db/runtime-grants.sql` pelo psql no mesmo banco. As migrações 003 e 004 são aditivas. A homologação utilizou exclusivamente clusters sintéticos. O roteiro de inicialização privada permanece em [execucao-local.md](execucao-local.md).
+
+## Contratos e evidência
+
+| Domínio | Implementação e cobertura |
+|---|---|
+| Despacho | O agente recebe uma função de pedido. Identidade, tarefa, emissor, validade e saldo vêm do controlador. A suíte adulterou esses campos e mediu zero chamadas antes da autorização válida. |
+| Fila e mandato | PostgreSQL gera o identificador; task_id único, emissor, versão da tarefa, capacidade versionada, validade de uma hora e teto de uma chamada. Uma nova tentativa com a mesma chave de cadastro encontra o trabalho original. A data de emissão e a conclusão ficam preservadas. |
+| Worker e recuperação | Um lock transacional global serializa os workers do piloto. A linha, a política e a tarefa são verificadas na transação. A operação é uma leitura local com resultado persistido na mesma transação. O encerramento do processo libera os locks. O teste parou e reiniciou o PostgreSQL entre dois processos Node, conservou a fila e a pausa, liberou uma chamada e confirmou que o reenvio não a renovou. Esse desenho é específico a trabalho curto, sem efeitos externos. |
+| Contexto e memória | A entrada de trabalho fica local à execução. Uma única passagem da ficha COM-01, com seção e SHA-256 do trecho, fornece o contexto semântico. O caminho é fixo. O resultado registra proveniência, executor, versão, identificador da tarefa e exigência de revisão. O registro de execução e as alterações da política constituem memória episódica. A decisão empresarial continua no histórico humano do OS. |
+| Router e maturidade | A regra de roteamento do piloto admite somente a tarefa sintética registrada, atribuída a COM-01, do próprio fundador. O diretório da sede mostra L0 para identidades cadastradas, L2 para Lia configurada e L3 quando a base contém execução determinística comprovada. O modelo não tem acesso a métodos de concessão ou ao banco. |
+| Aprovação | A ferramenta não altera o estado da oferta. O fundador que criou a oferta sintética pode preparar e encaminhar a análise, um revisor humano distinto revisa e somente o fundador realiza o aceite final. O piloto não assume identidade humana. |
+| Interrupção | A pausa da capacidade é persistente e auditada; cancelamento afeta apenas item pendente. Validade expirada ou mudança de versão bloqueia o trabalho. Uma execução curta já comprometida conserva sua evidência. |
+| Provedor | O adaptador aceita um identificador de modelo configurado pelo operador e uma porta numérica de loopback. O pedido limita tokens e duração; a resposta tem teto de 16 KiB, modelo esperado, uma única proposta de até mil caracteres e nenhuma solicitação de ferramenta. O teste utilizou servidor HTTP sintético e rejeitou troca de modelo, comandos, respostas excessivas e redirects. |
+
+## Reproduzir
+
+1. Executar TypeScript, lint e build conforme a documentação local.
+2. Para os testes de autoridade e transporte, executar `node --test tests/tool-authorization.test.mjs tests/task-guardian.test.mjs tests/mandate-controller.test.mjs tests/trusted-dispatch.test.mjs tests/local-provider.test.mjs`.
+3. Executar a homologação Edge descrita em [execucao-local.md](execucao-local.md). O roteiro inclui migrações, SQL, reinício do cluster de testes, HTTP, fluxos humanos, painel e sede. Evidências da retomada em `.local/test-runs/run-bp1G7G` e `.local/test-runs/run-Wos8gD`.
+
+## Dependência cognitiva
+
+Em uma estação que já disponha de um servidor de inferência local autorizado, sob controle do operador e sem encaminhamento externo, configurar BAI_APPROVED_LOCAL_MODEL e BAI_LOCAL_MODEL_PORT e executar `node scripts/evaluate-local-model.mjs`. O avaliador usa um caso sintético, registra o modelo, a latência, os hashes do trecho e da proposta, e devolve a proposta para revisão. O avaliador é separado do worker e não promove identidades automaticamente.
+
+Nesta execução não se identificou um servidor generativo autorizado: variáveis de configuração ausentes, portas locais 11434/1234/8080 fechadas e nenhum executável Ollama, llama-server ou lms encontrado no PATH consultado. Foram identificadas entradas de cache de ModernBERT e kompress; essas entradas não comprovam disponibilidade de um gerador de propostas homologado. Qualidade das respostas, aderência ao contexto, consumo real de inferência, habilitação cognitiva e aprovação L4/L5 permanecem sem evidência. A ativação das outras identidades, a política ampla de retenção de memória e a revisão independente também permanecem pendentes.

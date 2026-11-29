@@ -6,8 +6,8 @@ const labels:Record<string,string>={queued:'Na fila',review:'Proposta para revis
 export default async function PilotMonitor({controls=false}:{controls?:boolean}){
   const actor=await current();
   if(!actor)return null;
-  const jobs=await pool.query(`SELECT j.id,j.task_id,j.state,j.calls,w.name,j.result->>'observation' AS note
-    FROM pilot_jobs j JOIN workforce w ON w.id=j.agent_id ORDER BY j.created_at DESC LIMIT 10`);
+  const jobs=await pool.query(`SELECT j.id,j.task_id,j.state,j.calls,w.name,j.result->>'observation' AS note,t.state AS task_state
+    FROM pilot_jobs j JOIN workforce w ON w.id=j.agent_id JOIN tasks t ON t.id=j.task_id ORDER BY j.created_at DESC LIMIT 10`);
   const manage=controls&&actor.role==='fundador';
   const policy=await pool.query("SELECT enabled FROM pilot_policy WHERE capability='offer.inspect.v1'");
   const enabled=policy.rows[0]?.enabled===true;
@@ -18,7 +18,7 @@ export default async function PilotMonitor({controls=false}:{controls?:boolean})
     <form action={pilotAction}><input type="hidden" name="operation" value={enabled?'pause':'resume'}/><button>{enabled?'Pausar execução de Lia':'Liberar execução de Lia'}</button></form></>}
     {!enabled&&<p role="status">Execução de Lia pausada pela política local.</p>}
     {jobs.rows.length===0?<p>Nenhum piloto registrado.</p>:<ul>{jobs.rows.map(j=><li key={j.id}>
-      <a href={'/?area=ofertas&id='+j.task_id}>{j.name} · {labels[j.state]}</a> · {j.calls}/1 chamada
+      <a href={'/?area=ofertas&id='+j.task_id}>{j.name} · {j.state==='review'&&j.task_state==='aprovada'?'Oferta aceita pelo fundador':j.state==='review'&&j.task_state==='recusada'?'Oferta recusada pelo fundador':labels[j.state]}</a> · {j.calls}/1 chamada
       {j.note&&<p>{j.note}</p>}{manage&&j.state==='queued'&&<form action={pilotAction}>
         <input type="hidden" name="operation" value="cancel"/><input type="hidden" name="id" value={j.id}/><button>Cancelar piloto</button></form>}
     </li>)}</ul>}</section>;

@@ -178,6 +178,8 @@ export async function browserCheck({base, password, root}) {
     await logout();await login('fundador');
     await page.getByRole('link',{name:pilotTitle,exact:true}).click();
     await humanStep('aprovar','Aprovada');
+    await page.getByRole('link',{name:'Headquarters'}).click();
+    await page.getByRole('link',{name:'Lia · Oferta aceita pelo fundador'}).waitFor();
     await page.getByRole('link',{name:'Rex Command'}).click();
     await logout();
     assert.deepEqual(errors,[]);
