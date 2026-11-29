@@ -151,6 +151,13 @@ export async function browserCheck({base, password, root}) {
     await page.getByRole('link',{name:'Rex Command'}).click();
     await page.getByRole('heading',{name:'Atividade operacional'}).waitFor();
     await capture('10-dashboard');
+    await page.getByRole('button',{name:'Criar piloto sintético'}).click();
+    await page.getByRole('link',{name:'Lia · Na fila'}).waitFor();
+    await page.getByRole('button',{name:'Processar próximo piloto'}).click();
+    await page.getByRole('link',{name:'Lia · Proposta para revisão humana'}).waitFor();
+    await page.getByRole('link',{name:'Headquarters'}).click();
+    await page.getByRole('link',{name:'Lia · Proposta para revisão humana'}).waitFor();
+    await page.getByRole('link',{name:'Rex Command'}).click();
     await logout();
     assert.deepEqual(errors,[]);
     console.log('Edge: três papéis, oito eventos, devolução, aceite, 30 capturas; evidência em '+root);

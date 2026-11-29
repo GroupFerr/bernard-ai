@@ -6,3 +6,5 @@ GRANT UPDATE ON tasks TO bai_app;
 GRANT SELECT,INSERT,UPDATE,DELETE ON sessions,login_attempts TO bai_app;
 GRANT USAGE ON ALL SEQUENCES IN SCHEMA public TO bai_app;
 GRANT SELECT ON divisions,workforce TO bai_app;
+GRANT SELECT ON pilot_jobs TO bai_app;
+GRANT INSERT(task_id,issuer,agent_id,capability,task_version),UPDATE(state,calls,result,reason,finished_at) ON pilot_jobs TO bai_app;

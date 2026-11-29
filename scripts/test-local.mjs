@@ -21,6 +21,7 @@ try{
  pgtool('createdb',[env.PGDATABASE]);
  run(process.execPath,['scripts/migrate.mjs']);run(process.execPath,['scripts/migrate.mjs']);
  run(process.execPath,['--test','tests/flow.test.mjs']);
+ run(process.execPath,['--test','tests/pilot.test.mjs']);
  env.PGDATABASE='bai_browser_'+Date.now();
  pgtool('createdb',[env.PGDATABASE]);run(process.execPath,['scripts/migrate.mjs']);
  const password=randomBytes(20).toString('hex');

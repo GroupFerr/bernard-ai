@@ -2,7 +2,7 @@ import fs from 'node:fs/promises';
 import {createHash} from 'node:crypto';
 import {pool,transaction} from '../lib/database.ts';
 try {
- for(const [version,file] of [[1,'001_foundation.sql'],[2,'002_directory.sql']]){
+ for(const [version,file] of [[1,'001_foundation.sql'],[2,'002_directory.sql'],[3,'003_pilot.sql']]){
  const sql=await fs.readFile(new URL('../db/'+file,import.meta.url),'utf8');
  const digest=createHash('sha256').update(sql).digest('hex');
  await transaction(async db=>{
