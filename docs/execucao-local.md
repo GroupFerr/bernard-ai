@@ -17,3 +17,11 @@ A lista de tarefas apresenta as cem alterações mais recentes; os indicadores a
 Execute `npm run typecheck` e `npm run build`. Na mesma sessão PowerShell, aponte `$env:BAI_PLAYWRIGHT` para o arquivo absoluto `index.mjs` do Playwright Core já disponível na estação e execute `node scripts/test-local.mjs`. O navegador utilizado é o Microsoft Edge instalado. Confira a mensagem de três papéis e 30 capturas antes de atribuir cobertura ao navegador. Com a variável ausente, o roteiro executa somente a parte de integração e HTTP.
 
 Cada rodada cria um diretório exclusivo em `.local/test-runs`. A integração e o navegador usam bancos sintéticos distintos no mesmo cluster temporário. A inspeção visual usa dez estados em três larguras. As capturas permanecem locais. Consulte [a matriz de validação](validacao-006.md) para rastrear causas, evidências e limites.
+
+## Sede virtual · Missão 007
+
+Depois do login, abra Headquarters pelo menu. A rota local `/headquarters` consulta o diretório e as 100 tarefas mais recentes dentro de uma transação PostgreSQL de leitura com snapshot consistente. Atualizar consulta carrega um novo snapshot; o horário UTC identifica a leitura. O link de cada oferta abre a tarefa no OS, onde as permissões originais continuam vigentes. Uma falha de consulta oferece uma nova tentativa. Sem gráfico, o seletor e o diretório mantêm o acesso aos dados.
+
+Os destinos de `lib/hq-floors.ts` vêm do artigo 3 da Resolução 001 e do mapa do Vault. Pessoas, funções, chefias, divisão e andar vêm de workforce. Atribuição da tarefa vem de tasks.assigned. A sede usa a mesma visibilidade da fila autenticada do OS e não carrega justificativas ou sessões para o cliente.
+
+A planta é provisória. A torre usa uma faixa por nível, a sala usa piso modular e uma estação por identidade cadastrada. As formas são desenhadas localmente em PixiJS 8.23.0, licença MIT, sem dependência de imagens remotas. A superfície lógica tem 640 × 276 px; os tiles usam passo de 20 px. Há um canvas por visita, sem animação contínua. A cena selecionada é descartada ao mudar de nível e a aplicação gráfica é destruída ao sair. A Missão 011 poderá substituir a arte em `app/headquarters/scene.tsx` preservando os contratos de leitura. Para repetir a validação, use a homologação Edge da seção anterior.

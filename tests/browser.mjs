@@ -8,7 +8,8 @@ const title = 'Oferta sintética pelo navegador';
 export async function browserCheck({base, password, root}) {
   const {chromium} = await import(pathToFileURL(process.env.BAI_PLAYWRIGHT).href);
   const browser = await chromium.launch({channel:'msedge', headless:true});
-  const page = await browser.newPage({reducedMotion:'reduce'});
+  const context = await browser.newContext({reducedMotion:'reduce'});
+  const page = await context.newPage();
   const errors = [];
   page.on('response', response => {
     if (response.status() >= 400) console.warn('Edge HTTP', response.status(), new URL(response.url()).pathname);
@@ -51,12 +52,48 @@ export async function browserCheck({base, password, root}) {
     await detail.waitFor();
     assert.equal(new URL(page.url()).searchParams.get('id'),taskId);
   }
+  async function inspectHQ(expected, inspectScene=false) {
+    const view=await page.context().newPage();
+    view.on('pageerror',error=>errors.push(error.message));
+    try {
+      await view.setViewportSize({width:1366,height:768});
+      await view.goto(base+'/headquarters');
+      const row=view.getByRole('row').filter({has:view.getByRole('link',{name:title,exact:true})});
+      await row.getByRole('cell',{name:expected,exact:true}).waitFor();
+      assert.equal(new URL(await row.getByRole('link').getAttribute('href'),base).searchParams.get('id'),taskId);
+      if(inspectScene){
+        const level=view.getByRole('combobox',{name:'Nível',exact:true});
+        assert.equal(await level.locator('option').count(),47);
+        await view.locator('canvas').waitFor();
+        const before=await view.evaluate(()=>performance.memory?.usedJSHeapSize);
+        for(let i=0;i<47;i++){
+          await level.selectOption(String(i));
+          await view.getByRole('heading',{name:new RegExp(i===0?'^Térreo':'^Andar '+i+' ·')}).waitFor();
+        }
+        await level.selectOption('9');
+        await view.getByRole('button',{name:'Lia',exact:true}).click();
+        await view.getByRole('status').filter({hasText:'Welington'}).waitFor();
+        await view.getByRole('button',{name:'Ampliar'}).click();
+        await view.getByRole('button',{name:'Direita'}).click();
+        await view.getByRole('button',{name:'Centralizar'}).click();
+        console.log('HQ heap JS antes/depois dos níveis (bytes)',before,await view.evaluate(()=>performance.memory?.usedJSHeapSize));
+        for(const [width,height] of desktops) {
+          await view.setViewportSize({width,height});
+          await view.screenshot({path:join(root,'hq-'+width+'.png'),fullPage:true});
+        }
+        await view.getByRole('link',{name:'Rex Command'}).click();
+        await view.getByRole('heading',{name:'Rex Command'}).waitFor();
+        assert.equal(await view.locator('canvas').count(),0);
+      }
+    } finally { await view.close(); }
+  }
   async function apply(action,expected) {
     await control.selectOption(action);
     await page.getByLabel('Justificativa ou evidência').fill('Evidência sintética '+action);
     await page.getByRole('button',{name:'Registrar ação'}).click();
     await state.filter({hasText:expected}).waitFor();
     assert.equal(await state.textContent(),expected);
+    await inspectHQ(expected);
   }
   async function logout() {
     await page.getByRole('button',{name:'Sair'}).click();
@@ -64,6 +101,8 @@ export async function browserCheck({base, password, root}) {
   }
   try {
     await page.goto(base);
+    await page.goto(base+'/headquarters');
+    await page.getByRole('heading',{name:'Acesso institucional'}).waitFor();
     await capture('01-login');
     await login('analista','credencial-sintetica-incorreta');
     await capture('02-erro');
@@ -80,6 +119,7 @@ export async function browserCheck({base, password, root}) {
     taskId = new URL(page.url()).searchParams.get('id');
     assert.ok(taskId);
     assert.equal(await state.textContent(),'Registrada');
+    await inspectHQ('Registrada',true);
     await capture('05-tarefa');
     await apply('analisar','Analisada');
     await capture('06-analise');
