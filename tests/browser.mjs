@@ -109,6 +109,7 @@ export async function browserCheck({base, password, root}) {
     await login('analista');
     await page.getByText('Nenhuma oferta registrada.',{exact:true}).waitFor();
     await capture('03-rex-vazio');
+    if(process.env.BAI_HQ_PROFILE) await (await import('./hq-performance.mjs')).measureHQ(page,root);
     await openTasks();
     await page.getByText('Registrar oferta',{exact:true}).click();
     await page.getByLabel('Título').fill(title);
@@ -121,7 +122,7 @@ export async function browserCheck({base, password, root}) {
     assert.equal(await state.textContent(),'Registrada');
     await inspectHQ('Registrada',true);
     await capture('05-tarefa');
-    await apply('analisar','Analisada');
+    await (await import('./hq-validation.mjs')).verifyHQ({browser,base,password,title,root,change:()=>apply('analisar','Analisada')});
     await capture('06-analise');
     await apply('encaminhar','Em revisão');
     assert.equal(await control.count(),0);

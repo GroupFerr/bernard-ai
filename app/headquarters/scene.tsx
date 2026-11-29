@@ -16,12 +16,12 @@ export default function Scene({floor,people,onFloor,onPerson}:{floor:number;peop
       if(closed)return;
       const app=new pixi.Application();
       await app.init({width:640,height:276,background:0x080d16,antialias:false,autoStart:false,preference:'webgl',resolution:1});
-      if(closed||!host.current){app.destroy(true,{children:true});return;}
+      if(closed||!host.current){app.destroy(true,{children:true,context:true});return;}
       active=app;host.current.appendChild(app.canvas);
       const world=new pixi.Container();app.stage.addChild(world);setEngine({app,world,pixi});
     }
     mount().catch(()=>{if(!closed)setError(true)});
-    return ()=>{closed=true;active?.destroy(true,{children:true})};
+    return ()=>{closed=true;active?.destroy(true,{children:true,context:true})};
   },[]);
   useEffect(()=>{
     if(!engine)return;
@@ -43,7 +43,7 @@ export default function Scene({floor,people,onFloor,onPerson}:{floor:number;peop
       station.eventMode='static';station.cursor='pointer';station.on('pointertap',()=>actions.current.onPerson(people[i].id));
     }
     app.render();
-    return ()=>{if(world.destroyed)return;for(const child of world.removeChildren())child.destroy({children:true})};
+    return ()=>{if(world.destroyed)return;for(const child of world.removeChildren())child.destroy({children:true,context:true})};
   },[engine,floor,people,offset,zoom]);
   return <><div className="hq-scene" aria-hidden="true" ref={host}/>{error&&<p role="status">Vista gráfica indisponível. Use o seletor de nível e o diretório.</p>}
     <div className="hq-tools"><button onClick={()=>setZoom(z=>Math.min(1.4,z+.2))}>Ampliar</button><button onClick={()=>setZoom(z=>Math.max(.6,z-.2))}>Reduzir</button><button onClick={()=>pan(x=>Math.max(-24,x-12))}>Esquerda</button><button onClick={()=>pan(x=>Math.min(40,x+12))}>Direita</button><button onClick={()=>{pan(0);setZoom(1)}}>Centralizar</button></div></>;
