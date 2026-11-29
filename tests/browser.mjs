@@ -157,6 +157,27 @@ export async function browserCheck({base, password, root}) {
     await page.getByRole('link',{name:'Lia · Proposta para revisão humana'}).waitFor();
     await page.getByRole('link',{name:'Headquarters'}).click();
     await page.getByRole('link',{name:'Lia · Proposta para revisão humana'}).waitFor();
+    await page.getByRole('combobox',{name:'Nível',exact:true}).selectOption('9');
+    await page.getByRole('button',{name:'Lia',exact:true}).click();
+    await page.getByRole('status').filter({hasText:'L3 · Execução determinística verificada'}).waitFor();
+    await page.getByRole('link',{name:'Lia · Proposta para revisão humana'}).click();
+    const pilotTitle='Oferta sintética · piloto de Lia';
+    const pilotDetail=page.locator('section').filter({has:page.getByRole('heading',{name:pilotTitle,exact:true})});
+    async function humanStep(action,expected){
+      await pilotDetail.getByRole('combobox',{name:'Ação',exact:true}).selectOption(action);
+      await pilotDetail.getByLabel('Justificativa ou evidência').fill('Conferência humana sintética: '+action);
+      await pilotDetail.getByRole('button',{name:'Registrar ação'}).click();
+      await pilotDetail.locator('small').filter({hasText:expected}).waitFor();
+    }
+    await humanStep('analisar','Analisada');
+    await humanStep('encaminhar','Em revisão');
+    await logout();await login('revisor');
+    assert.equal(await page.getByRole('button',{name:'Processar próximo piloto'}).count(),0);
+    await page.getByRole('link',{name:pilotTitle,exact:true}).click();
+    await humanStep('revisar','Aguardando aceite');
+    await logout();await login('fundador');
+    await page.getByRole('link',{name:pilotTitle,exact:true}).click();
+    await humanStep('aprovar','Aprovada');
     await page.getByRole('link',{name:'Rex Command'}).click();
     await logout();
     assert.deepEqual(errors,[]);

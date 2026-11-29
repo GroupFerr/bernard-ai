@@ -2,7 +2,7 @@ import {execFileSync,spawn} from 'node:child_process';
 import {once} from 'node:events';
 import {mkdtempSync,mkdirSync,writeFileSync,unlinkSync} from 'node:fs';
 import {resolve,join} from 'node:path';
-import {randomBytes} from 'node:crypto';
+import {randomBytes,randomUUID} from 'node:crypto';
 import assert from 'node:assert/strict';
 import pg from 'pg';
 import {encodePassword} from '../lib/password.ts';
@@ -22,6 +22,10 @@ try{
  run(process.execPath,['scripts/migrate.mjs']);run(process.execPath,['scripts/migrate.mjs']);
  run(process.execPath,['--test','tests/flow.test.mjs']);
  run(process.execPath,['--test','tests/pilot.test.mjs']);
+ const recoveryKey=randomUUID();
+ run(process.execPath,['tests/pilot-recovery.mjs','prepare',recoveryKey]);
+ pgtool('pg_ctl',['restart','-m','fast','-w','-D',data,'-l',join(root,'postgres.log')]);
+ run(process.execPath,['tests/pilot-recovery.mjs','verify',recoveryKey]);
  env.PGDATABASE='bai_browser_'+Date.now();
  pgtool('createdb',[env.PGDATABASE]);run(process.execPath,['scripts/migrate.mjs']);
  const password=randomBytes(20).toString('hex');
@@ -53,6 +57,10 @@ try{
    assert.deepEqual(audit.rows.map(row=>row.role),['analista','analista','analista','revisor','analista','analista','revisor','fundador']);
    const saved=await check.query('SELECT t.state,t.version FROM tasks t JOIN offers o ON o.id=t.offer_id WHERE t.id=$1',[id]);
    assert.deepEqual(saved.rows,[{state:'aprovada',version:7}]);
+   const pilot=await check.query("SELECT j.calls,j.state AS job,t.state AS task,j.result->>'kind' AS kind FROM pilot_jobs j JOIN tasks t ON t.id=j.task_id");
+   assert.deepEqual(pilot.rows,[{calls:1,job:'review',task:'aprovada',kind:'deterministic'}]);
+   const review=await check.query('SELECT e.action,a.role FROM audit_events e JOIN pilot_jobs j ON j.task_id=e.task_id JOIN accounts a ON a.id=e.actor ORDER BY e.seq');
+   assert.deepEqual(review.rows.map(e=>[e.action,e.role]),[['registrar','fundador'],['analisar','fundador'],['encaminhar','fundador'],['revisar','revisor'],['aprovar','fundador']]);
   }finally{await check.end();}
  }
  console.log('HTTP real: acesso protegido, login, dashboard e logout verificados.');

@@ -2,7 +2,7 @@
 import {redirect} from 'next/navigation';
 import {revalidatePath} from 'next/cache';
 import {current} from '../lib/session';
-import {enqueuePilot,cancelPilot,runNextPilot} from '../lib/pilot';
+import {enqueuePilot,cancelPilot,runNextPilot,setPilotEnabled} from '../lib/pilot';
 import {InputError} from '../lib/workflow';
 export async function pilotAction(data:FormData) {
   const actor=await current();
@@ -13,6 +13,8 @@ export async function pilotAction(data:FormData) {
       case 'enqueue': await enqueuePilot(actor,String(data.get('requestId')));break;
       case 'run': await runNextPilot(actor);break;
       case 'cancel': await cancelPilot(actor,String(data.get('id')));break;
+      case 'pause': await setPilotEnabled(actor,false);break;
+      case 'resume': await setPilotEnabled(actor,true);break;
       default: throw new InputError('Operação de piloto inválida.');
     }
   }catch(e){error=e instanceof InputError?e.message:'Não foi possível concluir a operação local.';}

@@ -30,6 +30,15 @@ export async function cancelPilot(actor:Actor,id:string) {
   return result.rowCount===1;
 }
 
+export async function setPilotEnabled(actor:Actor,enabled:boolean) {
+  await checkFounder(actor);
+  await transaction(async db=>{
+    const changed=await db.query('UPDATE pilot_policy SET enabled=$1,changed_by=$2,changed_at=now() WHERE capability=$3 AND enabled<>$1',
+      [enabled,actor.id,pilotCapability]);
+    if(changed.rowCount)await db.query('INSERT INTO pilot_policy_events(actor,enabled) VALUES($1,$2)',[actor.id,enabled]);
+  });
+}
+
 // Uma unidade finita, local e sem efeitos externos. O lock termina com a transação,
 // inclusive se o processo morrer. A retomada só repete uma leitura determinística.
 export async function runNextPilot(actor:Actor) {
@@ -37,6 +46,8 @@ export async function runNextPilot(actor:Actor) {
   return transaction(async db=>{
     const lock=await db.query('SELECT pg_try_advisory_xact_lock(440008) AS acquired');
     if(!lock.rows[0].acquired)return 'busy';
+    const policy=await db.query('SELECT enabled FROM pilot_policy WHERE capability=$1 FOR SHARE',[pilotCapability]);
+    if(policy.rows[0]?.enabled!==true)return 'paused';
     const next=await db.query(`SELECT j.*,j.expires_at>clock_timestamp() AS valid,t.state AS task_state,t.version,t.assigned,o.source,o.title,o.author
       FROM pilot_jobs j JOIN tasks t ON t.id=j.task_id JOIN offers o ON o.id=t.offer_id
       WHERE j.state='queued' AND j.issuer=$1 ORDER BY j.created_at,j.id LIMIT 1 FOR UPDATE OF j,t`,[actor.id]);

@@ -17,9 +17,14 @@ export interface CognitiveProvider {
 export async function requestModelProposal(provider:CognitiveProvider|undefined,title:string,context:string) {
   if(!provider)throw new Error('LOCAL_MODEL_UNAVAILABLE');
   if(!provider.localModelId.trim()||title.length>160||context.length>2000)throw new Error('MODEL_INPUT_DENIED');
-  const signal=AbortSignal.timeout(5000);
-  const output=await provider.propose({title,context},signal);
-  signal.throwIfAborted();
+  const controller=new AbortController();
+  let timer:ReturnType<typeof setTimeout>|undefined;
+  const timeout=new Promise<never>((_,reject)=>{
+    timer=setTimeout(()=>{controller.abort();reject(new Error('MODEL_TIMEOUT'));},5000);
+  });
+  let output:unknown;
+  try{output=await Promise.race([provider.propose({title,context},controller.signal),timeout]);}
+  finally{clearTimeout(timer);}
   if(typeof output!=='object'||output===null||Object.keys(output).length!==1||
      !('proposal' in output)||typeof output.proposal!=='string'||!output.proposal.trim()||
      output.proposal.length>1000)throw new Error('INVALID_MODEL_OUTPUT');

@@ -11,6 +11,7 @@ export default function Directory({people,divisions,tasks,asOf}:{people:Person[]
   const [busy,start]=useTransition(); const router=useRouter();
   const residents=people.filter(p=>p.floor===floor);
   const selected=residents.find(p=>p.id===person);
+  const pilotLabels:Record<string,string>={queued:'Na fila',review:'Aguardando revisão humana',blocked:'Mandato bloqueado',cancelled:'Cancelado'};
   const norm=(s:string)=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('pt-BR');
   const matches=(s:string)=>norm(s).includes(norm(query.trim()));
   function go(n:number){select(n);inspect('');}
@@ -24,7 +25,11 @@ export default function Directory({people,divisions,tasks,asOf}:{people:Person[]
   <Scene floor={floor} people={residents} onFloor={go} onPerson={inspect}/>
   <p>Planta esquemática provisória. Interiores e avatares aguardam aprovação artística.</p>
   <h3>Diretório do nível</h3>{residents.map(p=><button key={p.id} onClick={()=>inspect(p.id)}>{p.name}</button>)}{!residents.length&&<p>Sem identidade digital vinculada a este nível.</p>}
-  {selected&&<p role="status">{selected.name} · {selected.position} · {selected.division||'Diretoria'} · Supervisão: {selected.supervisor}. Execução autônoma desativada. Tarefas sob responsabilidade deste posto na fila consultada: {tasks.filter(t=>t.assigned===selected.id).length}.</p>}</section></div>
+  {selected&&<p role="status">{selected.name} · {selected.position} · {selected.division||'Diretoria'} · Supervisão: {selected.supervisor}.
+    {' '}{selected.deterministic_verified?'L3 · Execução determinística verificada.':selected.id==='COM-01'?'L2 · Piloto configurado.':'L0 · Identidade cadastrada.'}
+    {selected.id==='COM-01'&&(' Capacidade de leitura '+(selected.pilot_enabled?'liberada.':'pausada.'))}
+    {selected.pilot_state&&(' Último piloto: '+pilotLabels[selected.pilot_state]+'.')}
+    {' '}Execução autônoma desativada. Tarefas sob responsabilidade deste posto na fila consultada: {tasks.filter(t=>t.assigned===selected.id).length}.</p>}</section></div>
   <section className="panel"><h2>Fila operacional</h2><p>Última leitura em <time dateTime={asOf}>{asOf.replace('T',' ').slice(0,19)} UTC</time>. Até 100 tarefas recentes. Responsabilidade institucional registrada.</p>
   <button disabled={busy} onClick={()=>start(()=>router.refresh())}>{busy?'Atualizando…':'Atualizar consulta'}</button>
   {tasks.length?<table><thead><tr><th>Oferta</th><th>Responsável</th><th>Estado</th></tr></thead><tbody>{tasks.map(t=><tr key={t.id}><td><Link href={'/?area=ofertas&id='+t.id}>{t.title}</Link></td><td>{t.assigned}</td><td>{states[t.state]??'Estado indisponível'}</td></tr>)}</tbody></table>:<p>Nenhuma tarefa registrada nesta consulta.</p>}</section></>;
