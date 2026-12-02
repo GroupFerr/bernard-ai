@@ -20,7 +20,7 @@ export async function requestModelProposal(provider:CognitiveProvider|undefined,
   const controller=new AbortController();
   let timer:ReturnType<typeof setTimeout>|undefined;
   const timeout=new Promise<never>((_,reject)=>{
-    timer=setTimeout(()=>{controller.abort();reject(new Error('MODEL_TIMEOUT'));},5000);
+    timer=setTimeout(()=>{controller.abort();reject(new Error('MODEL_TIMEOUT'));},90_000);
   });
   let output:unknown;
   try{output=await Promise.race([provider.propose({title,context},controller.signal),timeout]);}
