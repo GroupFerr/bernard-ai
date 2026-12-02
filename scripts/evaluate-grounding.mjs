@@ -1,6 +1,6 @@
 import {localProvider} from '../lib/local-provider.ts';
 import {pilotContext} from '../lib/pilot-context.ts';
-import {fields,validateGrounding} from '../lib/pilot-grounding.ts';
+import {fields,temporalComparison,validateGrounding} from '../lib/pilot-grounding.ts';
 
 const model=process.env.BAI_APPROVED_LOCAL_MODEL;
 if(model!=='qwen3:4b')throw Error('LOCAL_MODEL_UNAVAILABLE');
@@ -15,17 +15,20 @@ const cases=[
 ];
 for(const [scenario,facts] of cases){
   const start=performance.now();
+  const comparison=temporalComparison(facts);
   let raw;
   try{
     const evidence=Object.fromEntries(fields.map(field=>{
       const values=facts[field]??[];
-      return [field,{status:values.length===0?'unknown':new Set(values).size===1?'reported':'conflict',values}];
+      const distinct=[...new Set(values)];
+      const status=distinct.length===0?'unknown':distinct.length===1?'reported':'conflict';
+      return [field,{status,claimValue:status==='reported'?distinct[0]:status,values}];
     }));
-    raw=await provider.propose({title:'Avaliação sintética de atribuição',context:JSON.stringify({guidance:source.excerpt,facts:evidence})},AbortSignal.timeout(90000));
+    raw=await provider.propose({title:'Avaliação sintética de atribuição',context:JSON.stringify({guidance:source.excerpt,facts:evidence,comparison})},AbortSignal.timeout(90000));
     validateGrounding(facts,raw);
-    console.log(JSON.stringify({model,scenario,ms:Math.round(performance.now()-start),raw,accepted:true}));
+    console.log(JSON.stringify({model,scenario,comparison,ms:Math.round(performance.now()-start),raw,accepted:true}));
   }catch(error){
-    console.log(JSON.stringify({model,scenario,ms:Math.round(performance.now()-start),raw,accepted:false,error:error.message}));
+    console.log(JSON.stringify({model,scenario,comparison,ms:Math.round(performance.now()-start),raw,accepted:false,error:error.message}));
     process.exitCode=1;
   }
 }

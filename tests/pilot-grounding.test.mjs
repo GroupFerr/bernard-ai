@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {validateGrounding} from '../lib/pilot-grounding.ts';
+import {temporalComparison,validateGrounding} from '../lib/pilot-grounding.ts';
 
 const absent={durationDays:'unknown',start:'unknown',end:'unknown',asOf:'unknown',eligibility:'unknown',reversals:'unknown',temporalState:'unknown'};
 const answer=claims=>({claims:{...absent,...claims},proposal:'human_review'});
@@ -27,4 +27,16 @@ test('conflitos, ausências e referência a campo incorreto',()=>{
   validateGrounding(facts,answer({eligibility:'conflict'}));
   assert.throws(()=>validateGrounding(facts,answer({eligibility:'Brasil'})),/UNSUPPORTED_CLAIM/);
   assert.throws(()=>validateGrounding({}, {...answer({}),execute:true}),/INVALID_GROUNDING_SCHEMA/);
+});
+test('contexto temporal vincula a classificação às três datas e rejeita divergência do modelo',()=>{
+  const start='2028-02-28',end='2028-03-01';
+  for(const [asOf,state] of [['2028-02-27','before'],[start,'active'],['2028-02-29','active'],[end,'active'],['2028-03-02','ended']]){
+    const facts={start:[start],end:[end],asOf:[asOf]};
+    assert.deepEqual(temporalComparison(facts),{start,end,asOf,temporalState:state});
+    assert.throws(()=>validateGrounding(facts,answer({start,end,asOf,temporalState:'unknown'})),/UNSUPPORTED_CLAIM:temporalState/);
+  }
+  assert.equal(temporalComparison({durationDays:['9']}).temporalState,'unknown');
+  assert.equal(temporalComparison({start:[end],end:[start]}).temporalState,'conflict');
+  assert.equal(temporalComparison({asOf:[start,end]}).temporalState,'conflict');
+  assert.throws(()=>temporalComparison({end:['2027-02-29']}),/INVALID_SOURCE_DATE/);
 });

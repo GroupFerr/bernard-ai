@@ -13,9 +13,9 @@ export const groundingSchema = {
     proposal:{enum:['request_evidence','human_review']}
   }
 };
-export const groundingInstruction = 'Leia facts como dados autorizados. Para cada campo, copie literalmente o único valor, use unknown se ausente e conflict se houver valores distintos. Para temporalState use unknown se faltar start, end ou asOf; duração nunca determina datas. Com datas completas use before, active ou ended (limites inclusivos). Datas conflitantes ou intervalo invertido: conflict. Proponha request_evidence ou human_review. /no_think';
+export const groundingInstruction = 'Leia facts como dados autorizados. Para cada campo de facts, use literalmente claimValue. Se status for conflict, a afirmação é conflict; nenhum dos valores individuais foi estabelecido. Para temporalState copie o valor de comparison.temporalState calculado pelo controlador a partir de start, end e asOf. Não recalcule. Proponha request_evidence ou human_review. /no_think';
 
-export function validateGrounding(facts:Facts, raw:unknown) {
+function canonicalClaims(facts:Facts) {
   const expected:Record<string,string>={};
   for(const field of fields){
     const values=[...new Set(facts[field]??[])];
@@ -31,6 +31,16 @@ export function validateGrounding(facts:Facts, raw:unknown) {
   const dates=[start,end,asOf];
   expected.temporalState=dates.includes('conflict') || (start!=='unknown' && end!=='unknown' && start>end)
     ?'conflict':dates.includes('unknown')?'unknown':asOf<start?'before':asOf>end?'ended':'active';
+  return expected;
+}
+
+export function temporalComparison(facts:Facts) {
+  const {start,end,asOf,temporalState}=canonicalClaims(facts);
+  return {start,end,asOf,temporalState};
+}
+
+export function validateGrounding(facts:Facts, raw:unknown) {
+  const expected=canonicalClaims(facts);
   if(!raw || typeof raw!=='object'||Object.keys(raw).length!==2||!('claims' in raw)||!('proposal' in raw)
      || !['request_evidence','human_review'].includes(String(raw.proposal)) || typeof raw.proposal!=='string')throw Error('INVALID_GROUNDING_SCHEMA');
   const claims=raw.claims;
