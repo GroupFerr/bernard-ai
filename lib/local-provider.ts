@@ -3,7 +3,7 @@ import type {CognitiveProvider} from './pilot-context.ts';
 // Configuração exclusiva do operador, para servidor de inferência local sob seu controle.
 // A URL não faz parte do contrato de solicitação do agente.
 export function localProvider(port:number,modelId:string):CognitiveProvider {
-  if(!Number.isInteger(port)||port<1||port>65535||!/^[A-Za-z0-9._-]{1,100}$/.test(modelId))throw new Error('INVALID_LOCAL_PROVIDER');
+  if(!Number.isInteger(port)||port<1||port>65535||modelId.length>100||!/^[A-Za-z0-9_-][A-Za-z0-9._-]*(?::[A-Za-z0-9_-][A-Za-z0-9._-]*)?$/.test(modelId))throw new Error('INVALID_LOCAL_PROVIDER');
   return {localModelId:modelId, async propose(input,signal){
     const response=await fetch(`http://127.0.0.1:${port}/v1/chat/completions`,{
       method:'POST',redirect:'error',signal,headers:{'content-type':'application/json'},

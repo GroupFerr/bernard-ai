@@ -4,6 +4,12 @@ import http from 'node:http';
 import {once} from 'node:events';
 import {requestModelProposal} from '../lib/pilot-context.ts';
 import {localProvider} from '../lib/local-provider.ts';
+test('identificação local admite o modelo com tag e rejeita referências fora do contrato',()=>{
+  assert.equal(localProvider(11457,'qwen3:4b').localModelId,'qwen3:4b');
+  for(const invalid of ['qwen3:',':4b','qwen3:4b:latest','../qwen3:4b','https://example.org/model']){
+    assert.throws(()=>localProvider(11457,invalid),/INVALID_LOCAL_PROVIDER/);
+  }
+});
 test('transporte de teste em loopback aceita somente proposta delimitada do modelo configurado',async()=>{
   let mode='valid',count=0;
   const server=http.createServer(async(req,res)=>{
