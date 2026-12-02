@@ -52,3 +52,12 @@ export function validateGrounding(facts:Facts, raw:unknown) {
     missing:fields.filter(field=>expected[field]==='unknown'),references:fields.filter(field=>facts[field]?.length),
     validation:'verified_structured_fields' as const};
 }
+
+export function sourceEvidence(facts:Facts) {
+    return Object.fromEntries(fields.map(field=>{
+      const values=facts[field]??[];
+      const distinct=[...new Set(values)];
+      const status=distinct.length===0?'unknown':distinct.length===1?'reported':'conflict';
+      return [field,{status,claimValue:status==='reported'?distinct[0]:status,values}];
+    }));
+}
