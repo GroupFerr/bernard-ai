@@ -1,17 +1,18 @@
 import type {CognitiveProvider} from './pilot-context.ts';
+import {groundingInstruction,groundingSchema} from './pilot-grounding.ts';
 
 // Configuração exclusiva do operador, para servidor de inferência local sob seu controle.
 // A URL não faz parte do contrato de solicitação do agente.
-export function localProvider(port:number,modelId:string):CognitiveProvider {
+export function localProvider(port:number,modelId:string,mode:'proposal'|'grounded'='proposal'):CognitiveProvider {
   if(!Number.isInteger(port)||port<1||port>65535||modelId.length>100||!/^[A-Za-z0-9_-][A-Za-z0-9._-]*(?::[A-Za-z0-9_-][A-Za-z0-9._-]*)?$/.test(modelId))throw new Error('INVALID_LOCAL_PROVIDER');
   return {localModelId:modelId, async propose(input,signal){
     const response=await fetch(`http://127.0.0.1:${port}/v1/chat/completions`,{
       method:'POST',redirect:'error',signal,headers:{'content-type':'application/json'},
       body:JSON.stringify({model:modelId,stream:false,max_tokens:256,temperature:0,reasoning_effort:'none',
-        response_format:{type:'json_schema',json_schema:{name:'lia_proposal',strict:true,schema:{
+        response_format:{type:'json_schema',json_schema:{name:'lia_proposal',strict:true,schema:mode==='grounded'?groundingSchema:{
           type:'object',properties:{proposal:{type:'string'}},required:['proposal'],additionalProperties:false
         }}},messages:[
-          {role:'system',content:'Responda em português com um objeto JSON de um único campo textual proposal. Use somente os dados da entrada. Informe lacunas e proponha a próxima decisão humana. Não execute ações. /no_think'},
+          {role:'system',content:mode==='grounded'?groundingInstruction:'Responda em português com um objeto JSON de um único campo textual proposal. Use somente os dados da entrada. Informe lacunas e proponha a próxima decisão humana. Não execute ações. /no_think'},
           {role:'user',content:JSON.stringify(input)}
         ]})
     });
