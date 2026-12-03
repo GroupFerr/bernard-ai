@@ -62,6 +62,15 @@ export async function verifyGenerativeEdge({base,password,db,root}){
     assert.equal(final.rows.find(j=>j.task_id===valid).state,'aprovada');
     assert.equal(final.rows.find(j=>j.task_id===invalid).reason,'factual_rejection');
     assert.equal(final.rows.find(j=>j.task_id===invalid).state,'registrada');
+    await page.goto(base);
+    await page.getByRole('button',{name:'Solicitar recomendação de Rex'}).click();
+    await page.getByRole('link',{name:'Rex ∞ · Na fila'}).waitFor();
+    await page.getByRole('button',{name:'Processar próximo piloto'}).click();
+    await page.getByRole('button',{name:'Autorizar pesquisa de Lia'}).click();
+    await page.getByText('Pesquisa encaminhada a Lia.',{exact:true}).waitFor();
+    const delegation=await db.query("SELECT r.agent_id AS manager,r.calls,c.agent_id AS employee,c.calls AS child_calls,c.state FROM pilot_jobs c JOIN pilot_jobs r ON c.parent_mandate=r.id");
+    assert.deepEqual(delegation.rows,[{manager:'Rex',calls:1,employee:'COM-01',child_calls:0,state:'queued'}]);
+    console.log('Edge Rex: pesquisa autorizada pelo fundador e entregue na fila de COM-01.');
     console.log('Edge e SQL: proposta generativa, bloqueio factual, revisão e aceite presidencial conferidos em '+root);
   }finally{await browser.close();}
 }

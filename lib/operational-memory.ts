@@ -21,7 +21,8 @@ export function operationalMemory(scope:Scope){
         AND j.task_version=($7::jsonb->>'taskVersion')::integer`,[...keys,entry]);
       if(saved.rowCount!==1)throw Error('MEMORY_WRITE_DENIED');
     },
-    async recover(db:PoolClient):Promise<Memory>{
+    async recover(db:PoolClient,requestedMandate=scope.mandateId):Promise<Memory>{
+      if(requestedMandate!==keys[0])throw Error('MEMORY_READ_DENIED');
       const result=await db.query(`SELECT j.evidence FROM pilot_jobs j,tasks t,offers o WHERE ${permitted}
         AND j.calls=1 AND j.state='blocked' AND j.reason='reserved_inference'
         AND j.evidence->>'source'=o.source AND j.evidence->>'offerId'=o.id::text

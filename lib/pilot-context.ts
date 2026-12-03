@@ -3,6 +3,10 @@ import {createHash} from 'node:crypto';
 // Extrato autorizado da ficha COM-01. O worker não recebe caminho de arquivo.
 const excerpt='Trabalha por evidência. Comunica primeiro o resultado de comparar elegibilidade, janela de atribuição e reversões, depois a incerteza e a decisão necessária.';
 export function pilotContext(agentId:string,capability:string) {
+  if(agentId==='Rex' && capability==='offer.inspect.v1'){
+    const text='Roteamento por risco e competência, com orçamento, limites, checkpoints e revisão independente.';
+    return {source:'REX_TASK_ROUTER_SPEC.md',section:'Vigência · artigo 6',excerpt:text,excerptSha256:createHash('sha256').update(text).digest('hex')};
+  }
   if(agentId!=='COM-01'||capability!=='offer.inspect.v1')throw new Error('CONTEXT_DENIED');
   return {source:'COM-01.md',section:'Conduta e comunicação',excerpt,
     excerptSha256:createHash('sha256').update(excerpt).digest('hex')};

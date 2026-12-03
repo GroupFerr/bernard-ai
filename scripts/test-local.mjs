@@ -24,6 +24,7 @@ try{
  run(process.execPath,['--test','tests/pilot.test.mjs']);
  run(process.execPath,['--test','tests/operational-memory.test.mjs']);
  if(env.BAI_APPROVED_LOCAL_MODEL==='qwen3:4b')run(process.execPath,['--test','tests/generative-pilot.test.mjs']);
+ if(env.BAI_APPROVED_LOCAL_MODEL==='qwen3:4b')run(process.execPath,['--test','tests/rex-core.test.mjs']);
  const recoveryKey=randomUUID();
  run(process.execPath,['tests/pilot-recovery.mjs','prepare',recoveryKey]);
  pgtool('pg_ctl',['restart','-m','fast','-w','-D',data,'-l',join(root,'postgres.log')]);

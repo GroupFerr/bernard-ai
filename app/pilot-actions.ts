@@ -2,7 +2,7 @@
 import {redirect} from 'next/navigation';
 import {revalidatePath} from 'next/cache';
 import {current} from '../lib/session';
-import {enqueuePilot,cancelPilot,runNextPilot,setPilotEnabled} from '../lib/pilot';
+import {enqueueRex,routeRexRecommendation,enqueuePilot,cancelPilot,runNextPilot,setPilotEnabled} from '../lib/pilot';
 import {InputError} from '../lib/workflow';
 export async function pilotAction(data:FormData) {
   const actor=await current();
@@ -10,6 +10,8 @@ export async function pilotAction(data:FormData) {
   let error='';
   try{
     switch(data.get('operation')){
+      case 'rex': await enqueueRex(actor,String(data.get('requestId')));break;
+      case 'route': await routeRexRecommendation(actor,String(data.get('id')));break;
       case 'generative': if(process.env.BAI_APPROVED_LOCAL_MODEL!=='qwen3:4b')throw new InputError('Modelo local indisponível.');await enqueuePilot(actor,String(data.get('requestId')),'generative');break;
       case 'enqueue': await enqueuePilot(actor,String(data.get('requestId')));break;
       case 'run': await runNextPilot(actor);break;
