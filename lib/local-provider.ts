@@ -13,7 +13,7 @@ export function localProvider(port:number,modelId:string,mode:'proposal'|'ground
           type:'object',properties:{proposal:typeof mode==='object'?{type:'string',enum:mode.choices}:{type:'string'}},required:['proposal'],additionalProperties:false
         }}},messages:[
           {role:'system',content:mode==='grounded'?groundingInstruction:typeof mode==='object'?'Resolva a tarefa sintética da entrada. Se for revisão, confira o resultado e escolha o veredito. Selecione a alternativa correta em proposal. /no_think':'Responda em português com um objeto JSON de um único campo textual proposal. Use somente os dados da entrada. Informe lacunas e proponha a próxima decisão humana. Não execute ações. /no_think'},
-          {role:'user',content:JSON.stringify(input)}
+          {role:'user',content:JSON.stringify(typeof mode==='object'?{...input,alternatives:mode.choices}:input)}
         ]})
     });
     if(!response.ok||!response.body){await response.body?.cancel();throw new Error('LOCAL_PROVIDER_FAILED');}
