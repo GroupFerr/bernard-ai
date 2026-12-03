@@ -10,3 +10,4 @@ GRANT SELECT ON pilot_jobs TO bai_app;
 GRANT INSERT(task_id,issuer,agent_id,capability,task_version,mode,parent_mandate),UPDATE(state,calls,result,reason,finished_at,evidence) ON pilot_jobs TO bai_app;
 GRANT SELECT,UPDATE(enabled,changed_by,changed_at) ON pilot_policy TO bai_app;
 GRANT INSERT(actor,enabled) ON pilot_policy_events TO bai_app;
+GRANT SELECT, INSERT ON integration_receipts TO bai_app;
