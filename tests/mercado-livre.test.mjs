@@ -1,3 +1,4 @@
+import {authorizeSyntheticReport} from '../lib/mercado-livre-report.ts';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {randomUUID} from 'node:crypto';
@@ -27,5 +28,28 @@ test('Mercado Livre: recibo único, origem local, escopo e integridade',async()=
     assert.equal((await pool.query('SELECT id FROM integration_receipts WHERE task_id=$1',[task])).rowCount,1);
     const counts=await pool.query("SELECT action,count(*)::int AS n FROM audit_events WHERE task_id=$1 AND action LIKE 'ml.synthetic.%' GROUP BY action ORDER BY action",[task]);
     assert.deepEqual(counts.rows,[{action:'ml.synthetic.created',n:1},{action:'ml.synthetic.denied',n:9}]);
+    const other=await registerOffer(founder,'Outra tarefa',syntheticSource);
+    const elsewhere=JSON.stringify({...event,_id:randomUUID(),resource:'/orders/999'});
+    assert.equal(await authorizeSyntheticDelivery(founder.id,other,elsewhere)(elsewhere),'created');
+    assert.equal(await deliver(JSON.stringify({...event,_id:randomUUID()})),'created');
+    const report={id:'R1',period:'2026-01',currency:'BRL',lines:[
+      {order:'123',due:120,paid:90},{order:'999',due:100,paid:100}]};
+    const body=JSON.stringify(report);
+    const apply=(value,actor=founder)=>authorizeSyntheticReport(actor.id,task,value)(value);
+    assert.equal(await apply(body,analyst),'denied');
+    assert.equal(await authorizeSyntheticReport(founder.id,task,body)('{}'),'denied');
+    assert.equal(await apply(JSON.stringify({...report,lines:[report.lines[0],report.lines[0]]})),'denied');
+    assert.deepEqual((await Promise.all([apply(body),apply(body)])).sort(),['applied','duplicate']);
+    assert.equal(await apply(JSON.stringify({...report,lines:[...report.lines].reverse()})),'duplicate');
+    assert.equal(await apply(JSON.stringify({...report,period:'2026-02'})),'denied');
+    const saved=await pool.query("SELECT evidence FROM audit_events WHERE task_id=$1 AND action='ml.report.applied.R1'",[task]);
+    assert.equal(saved.rowCount,1);
+    const {lines}=JSON.parse(saved.rows[0].evidence);
+    assert.equal(lines.length,2);
+    assert.ok((await pool.query('SELECT id FROM integration_receipts WHERE id=$1 AND task_id=$2 AND resource=$3',
+      [lines[0].receipt,task,'/orders/123'])).rowCount);
+    assert.deepEqual([lines[0].matched,lines[0].residual,lines[0].surplus],[90,30,0]);
+    assert.equal(lines[1].receipt,null);
+    assert.equal((await pool.query("SELECT seq FROM audit_events WHERE task_id=$1 AND action='ml.report.denied'",[task])).rowCount,4);
   } finally {await pool.end();}
 });

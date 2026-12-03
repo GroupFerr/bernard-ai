@@ -1,3 +1,4 @@
+import {reconcileCents} from './reconcile-cents.ts';
 import {createHash} from 'node:crypto';
 import {transaction} from './database.ts';
 import {sharedEvaluation} from './shared-evaluation.ts';
@@ -47,7 +48,7 @@ export async function evaluateEmployee(actor:Actor,parentId:string,subject:strin
       const due={id:'C1',currency:'BRL',period:'novembro',cents:120};
       const paid={id:'C1',currency:'BRL',period:'novembro',cents:90};
       if(due.id!==paid.id||due.currency!==paid.currency||due.period!==paid.period)throw Error('RECONCILIATION_CONFLICT');
-      const matched=Math.min(due.cents,paid.cents),residual=due.cents-matched;
+      const {matched,residual}=reconcileCents(due.cents,paid.cents);
       numeric=matched+'/'+residual;
       proof='C1 BRL novembro: devido '+due.cents+', pago '+paid.cents+', conciliado '+matched+', residual a receber '+residual+' centavos.';
     }
