@@ -8,11 +8,12 @@ export default async function PilotMonitor({controls=false}:{controls?:boolean})
   if(!actor)return null;
   const jobs=await pool.query(`SELECT j.id,j.task_id,j.state,j.mode,j.reason,j.calls,w.name,j.result->>'observation' AS note,t.state AS task_state
     FROM pilot_jobs j JOIN workforce w ON w.id=j.agent_id JOIN tasks t ON t.id=j.task_id ORDER BY j.created_at DESC LIMIT 10`);
+  const lia=await pool.query("SELECT qualification FROM workforce WHERE id='COM-01'");
   const manage=controls&&actor.role==='fundador';
   const policy=await pool.query("SELECT enabled FROM pilot_policy WHERE capability='offer.inspect.v1'");
   const enabled=policy.rows[0]?.enabled===true;
   return <section className="panel"><h2>Piloto de análise de ofertas</h2>
-    <p>Execução sob demanda. A decisão sobre a oferta continua no fluxo de revisão humana.</p>
+    <p>{lia.rows[0]?.qualification==='L4'&&'Lia · L4 · Inteligência generativa validada. '}Execução sob demanda. A decisão sobre a oferta continua no fluxo de revisão humana.</p>
     {manage&&<><form action={pilotAction}><input type="hidden" name="operation" value="enqueue"/><input type="hidden" name="requestId" value={randomUUID()}/><button>Criar piloto sintético</button></form>
     {process.env.BAI_APPROVED_LOCAL_MODEL==="qwen3:4b"&&<form action={pilotAction}><input type="hidden" name="operation" value="generative"/><input type="hidden" name="requestId" value={randomUUID()}/><button>Criar piloto generativo</button></form>}
     <form action={pilotAction}><input type="hidden" name="operation" value="run"/><button disabled={!enabled}>Processar próximo piloto</button></form>

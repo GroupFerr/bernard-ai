@@ -151,6 +151,7 @@ export async function browserCheck({base, password, root}) {
     await page.getByRole('link',{name:'Rex Command'}).click();
     await page.getByRole('heading',{name:'Atividade operacional'}).waitFor();
     await capture('10-dashboard');
+    await page.getByText(/Lia · L4 · Inteligência generativa validada/).waitFor();
     await page.getByRole('button',{name:'Criar piloto sintético'}).click();
     await page.getByRole('link',{name:'Lia · Na fila'}).waitFor();
     await page.getByRole('button',{name:'Processar próximo piloto'}).click();
@@ -159,7 +160,7 @@ export async function browserCheck({base, password, root}) {
     await page.getByRole('link',{name:'Lia · Proposta para revisão humana'}).waitFor();
     await page.getByRole('combobox',{name:'Nível',exact:true}).selectOption('9');
     await page.getByRole('button',{name:'Lia',exact:true}).click();
-    await page.getByRole('status').filter({hasText:'L3 · Execução determinística verificada'}).waitFor();
+    await page.getByRole('status').filter({hasText:'L4 · Inteligência generativa validada'}).waitFor();
     await page.getByRole('link',{name:'Lia · Proposta para revisão humana'}).click();
     const pilotTitle='Oferta sintética · piloto de Lia';
     const pilotDetail=page.locator('section').filter({has:page.getByRole('heading',{name:pilotTitle,exact:true})});

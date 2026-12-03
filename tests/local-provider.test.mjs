@@ -33,3 +33,24 @@ test('transporte de teste em loopback aceita somente proposta delimitada do mode
     assert.throws(()=>localProvider(8080,'../outro'));
   }finally{server.closeAllConnections();await new Promise(resolve=>server.close(resolve));}
 });
+
+test('transporte generativo encerra chamadas locais por cancelamento e prazo excedido',async()=>{
+  const server=http.createServer();
+  server.listen(0,'127.0.0.1');
+  await once(server,'listening');
+  const provider=localProvider(server.address().port,'qwen3:4b','grounded');
+  try{
+    for(const manual of [true,false]){
+      const arrived=once(server,'request');
+      const controller=new AbortController();
+      const signal=manual?controller.signal:AbortSignal.timeout(500);
+      const rejected=assert.rejects(provider.propose({title:'Sintético',context:'{}'},signal),
+        {name:manual?'AbortError':'TimeoutError'});
+      const [,response]=await arrived;
+      const closed=once(response,'close');
+      if(manual)controller.abort();
+      await Promise.all([rejected,closed]);
+      assert.equal(response.writableEnded,false);
+    }
+  }finally{server.closeAllConnections();await new Promise(resolve=>server.close(resolve));}
+});

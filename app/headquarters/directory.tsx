@@ -27,7 +27,7 @@ export default function Directory({people,divisions,tasks,asOf}:{people:Person[]
   <p>Planta esquemática provisória. Interiores e avatares aguardam aprovação artística.</p>
   <h3>Diretório do nível</h3>{residents.map(p=><button key={p.id} onClick={()=>inspect(p.id)}>{p.name}</button>)}{!residents.length&&<p>Sem identidade digital vinculada a este nível.</p>}
   {selected&&<p role="status">{selected.name} · {selected.position} · {selected.division||'Diretoria'} · Supervisão: {selected.supervisor}.
-    {' '}{selected.deterministic_verified?'L3 · Execução determinística verificada.':selected.id==='COM-01'?'L2 · Piloto configurado.':'L0 · Identidade cadastrada.'}
+    {' '}{selected.qualification==='L4'?'L4 · Inteligência generativa validada.':selected.deterministic_verified?'L3 · Execução determinística verificada.':selected.id==='COM-01'?'L2 · Piloto configurado.':'L0 · Identidade cadastrada.'}
     {selected.id==='COM-01'&&(' Capacidade de leitura '+(selected.pilot_enabled?'liberada.':'pausada.'))}
     {selected.latest&&(' Último piloto '+(selected.latest.mode==='generative'?'generativo':'determinístico')+': '+pilotStatus(selected.latest.state,selected.latest.reason,selected.latest.task)+'.')}
     {' '}Execução autônoma desativada. Tarefas sob responsabilidade deste posto na fila consultada: {tasks.filter(t=>t.assigned===selected.id).length}.</p>}</section></div>

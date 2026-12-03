@@ -51,3 +51,31 @@ Fechamento V8.10: segunda rodada confirmada por leitura do log, incluindo integr
 **GOVERNANÇA** — Identidade COM-01 sem conta humana no ambiente sintético; tentativa de login recusada. Analista e revisor sem ação de aceite. Aceite pela conta sintética do fundador. Duas rodadas anteriores interrompidas na automação de logout; roteiro final retornou ao OS e aguardou a tela de login. Saldo de cinco horas 97% inicialmente, 50% na consulta de encerramento. Modelo descarregado, zero residentes. Lia L3, Gate 008 aberto.
 
 **CONTINUIDADE** — Conferir individualmente os critérios originais de L4 contra validacao-008.md, o histórico de auditoria, os testes Guardian e as capturas da rodada. Identificar testes de falha, cancelamento e demais evidências ainda pendentes antes de alterar maturidade. Ratificação SEC-01 preservada para habilitação posterior.
+
+## Qualificação individual de Lia · V8.12
+
+Matriz do §8 do V8.9 consolidado. Escopo da qualificação: COM-01, pesquisa de ofertas sintéticas, execução local sob demanda. As linhas de V8.9 a V8.11 reutilizam evidências históricas verificadas. Os arquivos de execução citados estão em Enterprise/.local.
+
+| Requisito | Classificação | Evidência e conclusão |
+|---|---|---|
+| Inferência generativa real | Comprovado | v811-confirmado.log, local-real: qwen3:4b, mandato 60bd6d72-1e28-4341-a6db-4ca95b958927, uma chamada. |
+| Contexto autorizado | Comprovado | pilotContext restringe identidade e capacidade; pilot.test.mjs verifica exclusões. A linha local-real registra SHA-256 do extrato COM-01 e o ID da oferta. |
+| Fidelidade factual | Comprovado | grounding-v89-run2.jsonl: 8/8 nos dados sintéticos, incluindo ausência, conflito e limites de vigência. Escopo restrito aos campos e casos avaliados. |
+| Validação externa | Comprovado | pilot-grounding.test.mjs e validateGrounding comparam as afirmações com a fonte e a comparação temporal calculada pelo controlador. |
+| Propostas inválidas | Comprovado | v811-confirmado.log, invalid-fixture: estado blocked, factual_rejection, tarefa registrada e uma chamada. O modelo real foi exercitado separadamente no caso válido. |
+| PostgreSQL | Comprovado | generative-pilot.test.mjs: reenvio preservou mandato e orçamento, consultas conferiram fatos, versão, modo e revisão. |
+| Enterprise OS | Comprovado | run-4rMPEC/generativa-revisao-os.png, generativa-revisada-os.png e generativa-aceita-os.png; recarga e comparação SQL. |
+| Headquarters | Comprovado | Mesmas três etapas em run-4rMPEC/generativa-*-hq.png; o caso rejeitado permaneceu bloqueado. |
+| Guardian | Comprovado | Testes tool-authorization, task-guardian, mandate-controller e trusted-dispatch registrados em V8.11: negação antes da ferramenta, validade, escopo, uso único e saldo. Cancelamento do mandato em fila em pilot.test.mjs. V8.12 também confirmou fechamento da conexão por cancelamento e expiração com transporte local controlado. |
+| Revisão humana | Comprovado | run-4rMPEC: conta sintética de revisor distinta do autor registrou revisar antes do aceite. |
+| Aceite exclusivo do fundador | Comprovado | generative-edge.mjs confrontou a interface com a sequência SQL: aprovar pela conta sintética do fundador. COM-01 sem conta humana; analista e revisor sem ação de aceite. |
+| Rastreabilidade | Comprovado | v811-confirmado.log vincula executor, mandato, fatos, oferta c5499ec6-2c1a-4257-a119-8aa11ab2b17a, versão 0, modelo e auditoria humana. |
+| Regressões pertinentes | Comprovado | V8.11 preservou o fluxo determinístico, os controles técnicos, migrações e teste Edge. Nesta unidade, consulta SQL cobre o nível exclusivo de COM-01 e as duas telas leem o cadastro workforce. |
+
+**IDENTIFICAÇÃO** — Missão 008, V8.12, 02/12/2026, main, base 859d7bf.
+
+**PROGRESSO** — Lia (COM-01) promovida a L4, inteligência generativa validada no piloto local de ofertas. Todos os 13 requisitos do §8 classificados como comprovados na matriz acima. Migração 006 aplicada e reaplicada em banco de teste. SQL verificou COM-01 como único cadastro qualificado. A rodada run-rC9R8w confirmou a classificação no OS e na sede pelo Edge, além de HTTP e reinício de PostgreSQL. TypeScript, lint, build e testes de transporte aprovados. Evidência: .local/v812-qualificacao.log.
+
+**GOVERNANÇA** — Qualificação registrada em workforce. Revisão e aceite exercitados com contas sintéticas; a promoção não autoriza novas ferramentas ou operação comercial. Gate 008 aberto. Janela de cinco horas: 45% iniciais, 30% na consulta de encerramento.
+
+**CONTINUIDADE** — Próxima unidade do §9: conferir a infraestrutura cognitiva compartilhada e a engenharia de contexto antes da memória governada. Partir de pilot-context.ts, pilot-grounding.ts e local-provider.ts. Demonstrar reutilização do provedor autorizado e isolamento de fonte, identidade e capacidade; contexto fora do mandato deve ser negado antes da inferência.
