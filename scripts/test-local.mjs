@@ -62,6 +62,10 @@ try{
    assert.deepEqual(pilot.rows,[{calls:1,job:'review',task:'aprovada',kind:'deterministic'}]);
    const review=await check.query('SELECT e.action,a.role FROM audit_events e JOIN pilot_jobs j ON j.task_id=e.task_id JOIN accounts a ON a.id=e.actor ORDER BY e.seq');
    assert.deepEqual(review.rows.map(e=>[e.action,e.role]),[['registrar','fundador'],['analisar','fundador'],['encaminhar','fundador'],['revisar','revisor'],['aprovar','fundador']]);
+   if(env.BAI_APPROVED_LOCAL_MODEL==='qwen3:4b'){
+     run(process.execPath,['--test','tests/generative-pilot.test.mjs'],{env:{...env,PGUSER:'bai_app'}});
+     await (await import('../tests/generative-edge.mjs')).verifyGenerativeEdge({base,password,db:check,root});
+   }
   }finally{await check.end();}
  }
  console.log('HTTP real: acesso protegido, login, dashboard e logout verificados.');

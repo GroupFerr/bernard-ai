@@ -10,6 +10,7 @@ export async function pilotAction(data:FormData) {
   let error='';
   try{
     switch(data.get('operation')){
+      case 'generative': if(process.env.BAI_APPROVED_LOCAL_MODEL!=='qwen3:4b')throw new InputError('Modelo local indisponível.');await enqueuePilot(actor,String(data.get('requestId')),'generative');break;
       case 'enqueue': await enqueuePilot(actor,String(data.get('requestId')));break;
       case 'run': await runNextPilot(actor);break;
       case 'cancel': await cancelPilot(actor,String(data.get('id')));break;

@@ -4,6 +4,7 @@ import {useRouter} from 'next/navigation';
 import Link from 'next/link';
 import {floors} from '../../lib/hq-floors';
 import type {Person,Assignment} from '../../lib/hq';
+import {pilotStatus} from '../../lib/pilot-status';
 import Scene from './scene';
 const states:Record<string,string>={registrada:'Registrada',analisada:'Analisada',em_revisao:'Em revisão',aguarda_aceite:'Aguardando aceite',aprovada:'Aprovada',recusada:'Recusada'};
 export default function Directory({people,divisions,tasks,asOf}:{people:Person[],divisions:string[],tasks:Assignment[],asOf:string}){
@@ -11,7 +12,7 @@ export default function Directory({people,divisions,tasks,asOf}:{people:Person[]
   const [busy,start]=useTransition(); const router=useRouter();
   const residents=people.filter(p=>p.floor===floor);
   const selected=residents.find(p=>p.id===person);
-  const pilotLabels:Record<string,string>={queued:'Na fila',review:'Aguardando revisão humana',blocked:'Mandato bloqueado',cancelled:'Cancelado',aprovada:'Oferta aceita pelo fundador',recusada:'Oferta recusada pelo fundador'};
+
   const norm=(s:string)=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('pt-BR');
   const matches=(s:string)=>norm(s).includes(norm(query.trim()));
   function go(n:number){select(n);inspect('');}
@@ -28,7 +29,7 @@ export default function Directory({people,divisions,tasks,asOf}:{people:Person[]
   {selected&&<p role="status">{selected.name} · {selected.position} · {selected.division||'Diretoria'} · Supervisão: {selected.supervisor}.
     {' '}{selected.deterministic_verified?'L3 · Execução determinística verificada.':selected.id==='COM-01'?'L2 · Piloto configurado.':'L0 · Identidade cadastrada.'}
     {selected.id==='COM-01'&&(' Capacidade de leitura '+(selected.pilot_enabled?'liberada.':'pausada.'))}
-    {selected.pilot_state&&(' Último piloto: '+pilotLabels[selected.pilot_state]+'.')}
+    {selected.latest&&(' Último piloto '+(selected.latest.mode==='generative'?'generativo':'determinístico')+': '+pilotStatus(selected.latest.state,selected.latest.reason,selected.latest.task)+'.')}
     {' '}Execução autônoma desativada. Tarefas sob responsabilidade deste posto na fila consultada: {tasks.filter(t=>t.assigned===selected.id).length}.</p>}</section></div>
   <section className="panel"><h2>Fila operacional</h2><p>Última leitura em <time dateTime={asOf}>{asOf.replace('T',' ').slice(0,19)} UTC</time>. Até 100 tarefas recentes. Responsabilidade institucional registrada.</p>
   <button disabled={busy} onClick={()=>start(()=>router.refresh())}>{busy?'Atualizando…':'Atualizar consulta'}</button>

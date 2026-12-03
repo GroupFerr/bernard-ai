@@ -3,11 +3,12 @@ import assert from 'node:assert/strict';
 import http from 'node:http';
 import {once} from 'node:events';
 import {randomUUID} from 'node:crypto';
+import {transition} from '../lib/workflow.ts';
 import {pool} from '../lib/database.ts';
 import {enqueuePilot,runNextPilot} from '../lib/pilot.ts';
 
 test('PostgreSQL: inferência local válida e rejeição factual controlada conservam orçamento',async()=>{
-  assert.match(process.env.PGDATABASE||'',/^bai_test_\d+$/);
+  assert.match(process.env.PGDATABASE||'',/^bai_(?:test|browser)_\d+$/);
   const realPort=process.env.BAI_LOCAL_MODEL_PORT;
   let fixtureCalls=0;
   const fixture=http.createServer((req,res)=>{
@@ -36,7 +37,8 @@ test('PostgreSQL: inferência local válida e rejeição factual controlada cons
         assert.equal(job.state,'review');assert.equal(job.result.claims.temporalState,'unknown');
         assert.equal(job.result.kind,'generative');assert.equal(job.result.review,'required');
       }else{
-        assert.equal(job.state,'blocked');assert.equal(job.reason,'factual_rejection');assert.equal(job.result,null);
+        assert.equal(job.state,'blocked');assert.equal(job.reason,'factual_rejection');
+        await assert.rejects(transition(actor,job.task_id,'analisar',job.version,'Evidência sintética'),/validação factual/);assert.equal(job.result,null);
       }
       console.log(JSON.stringify({provider:valid?'local-real':'invalid-fixture',id,mode:job.mode,calls:job.calls,state:job.state,reason:job.reason,taskState:job.task_state,evidence:job.evidence}));
     }

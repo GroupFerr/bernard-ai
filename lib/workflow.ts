@@ -33,6 +33,8 @@ export async function transition(actor:Actor,id:string,action:string,version:num
  return transaction(async db=>{
   const result=await db.query('SELECT t.*,o.author FROM tasks t JOIN offers o ON o.id=t.offer_id WHERE t.id=$1 FOR UPDATE OF t',[id]);
   const t=result.rows[0];if(!t||t.version!==version||t.state!==before)throw new InputError('A etapa mudou. Atualize a tarefa.');
+  const pilot=await db.query("SELECT state FROM pilot_jobs WHERE task_id=$1 AND mode='generative'",[id]);
+  if(pilot.rowCount && pilot.rows[0].state!=='review')throw new InputError('A proposta generativa ainda não passou pela validação factual.');
   if(action==='analisar'||action==='encaminhar'){
     if(actor.id!==t.author||actor.role==='revisor')throw new InputError('Somente o autor pode preparar esta análise.');
   }else if(action==='revisar'||action==='devolver'){
