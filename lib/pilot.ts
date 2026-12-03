@@ -3,6 +3,7 @@ import {registerOffer,InputError,type Actor} from './workflow.ts';
 import {createTrustedDispatch,pilotCapability} from './trusted-dispatch.ts';
 import {pilotContext} from './pilot-context.ts';
 
+import {operationalMemory} from './operational-memory.ts';
 import {localProvider} from './local-provider.ts';
 import {sourceEvidence,temporalComparison,validateGrounding} from './pilot-grounding.ts';
 
@@ -85,8 +86,10 @@ async function executeNextPilot(actor:Actor){
       const evidence={model:provider.localModelId,offerId:job.offer_id,source:job.source,facts:syntheticFacts,
         guidanceSha256:guidance.excerptSha256,taskVersion:job.version};
       // A interrupção após o commit deixa o mandato bloqueado com saldo zero.
-      await db.query("UPDATE pilot_jobs SET calls=1,state='blocked',reason='reserved_inference',evidence=$2,finished_at=now() WHERE id=$1",[job.id,evidence]);
-      return {jobId:String(job.id),provider,guidance:guidance.excerpt};
+      const memory=operationalMemory({mandateId:job.id,taskId:job.task_id,agentId:job.agent_id,
+        issuer:actor.id,capability:job.capability,version:job.version});
+      await memory.reserve(db,evidence);
+      return {jobId:String(job.id),provider,guidance:guidance.excerpt,memory};
     }
     const ask=createTrustedDispatch(request=>{
       const context=pilotContext(request.agentId,job.capability);
@@ -101,14 +104,15 @@ async function executeNextPilot(actor:Actor){
   });
   if(typeof outcome==='string')return outcome;
   const {jobId,provider,guidance}=outcome;
-  const context=JSON.stringify({guidance,facts:sourceEvidence(syntheticFacts),comparison:temporalComparison(syntheticFacts)});
   let validated;
   try{
+    const {facts}=await transaction(db=>outcome.memory.recover(db));
+    const context=JSON.stringify({guidance,facts:sourceEvidence(facts),comparison:temporalComparison(facts)});
     const raw=await provider.propose({title:'Avaliação sintética de atribuição',context},AbortSignal.timeout(90000));
-    validated=validateGrounding(syntheticFacts,raw);
+    validated=validateGrounding(facts,raw);
   }catch(error){
     const rejected=error instanceof Error && /^(UNSUPPORTED_CLAIM:|INVALID_GROUNDING_SCHEMA)/.test(error.message);
-    await pool.query("UPDATE pilot_jobs SET reason=$2,finished_at=now() WHERE id=$1 AND reason='reserved_inference'",[jobId,rejected?'factual_rejection':'provider_failure']);
+    await pool.query("UPDATE pilot_jobs SET reason=$2,finished_at=now() WHERE id=$1 AND reason='reserved_inference'",[jobId,rejected?'factual_rejection':error instanceof Error && error.message==='MEMORY_READ_DENIED'?'memory_denied':'provider_failure']);
     return 'blocked';
   }
   return transaction(async db=>{
