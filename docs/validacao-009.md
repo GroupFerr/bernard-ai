@@ -25,3 +25,21 @@ O resultado é uma fotografia da importação, registrada em audit_events sob ml
 No ensaio com PostgreSQL, o pedido 123 com dois recibos locais produziu uma correspondência, 90 centavos conciliados e 30 residuais. O pedido 999 tinha recibo apenas em outra tarefa e ficou sem correspondência. Duas aplicações concorrentes produziram applied e duplicate; a reaplicação com linhas invertidas também foi duplicate. Uma consulta confirmou um resultado persistido e quatro recusas auditadas (papel, corpo alterado, pedido repetido, conflito de competência). O roteiro scripts/test-local.mjs passou com recuperação após reinício e HTTP local. Passaram também as 15 regressões, TypeScript e lint. Evidências locais em .local/v91.log e .local/v91-regression.log.
 
 A autenticação da origem externa e a chave estável de reenvio real continuam pendentes. Próxima unidade proposta: confrontar os critérios de encerramento da Missão 009 com as evidências do recibo e do relatório, apontando cada requisito obrigatório como comprovado ou pendente antes da decisão.
+
+## V9.2 · Decisão final do Quality Gate 009
+
+**Aprovado em 03/12/2026.** O critério original do mapa de dependências da Missão 009 é importar e reconciliar o relatório de uma fonte autorizada, preservando os recibos e evitando efeitos duplicados. A conferência sobre 532c6cc encontrou zero impedimentos obrigatórios no escopo local sintético. A V9.2 reutilizou os resultados anteriores e alterou apenas documentação.
+
+| Requisito comprovado | Evidência identificável |
+|---|---|
+| Entrada autorizada e rastreável de uma fonte | V9.0, 45b58f6. O controlador confiável vincula o corpo à concessão Guardian. A migração 008 e a transação vinculam recibo, tarefa, fonte e auditoria. O perfil sintético dispensa segredos de contas reais. |
+| Idempotência de evento | tests/mercado-livre.test.mjs e .local/v90.log. Entregas concorrentes e reenvio com nova tentativa resultaram em um recibo e um evento de criação. |
+| Origem local, integridade e escopo | Mesmo teste V9.0. Nove recusas auditadas para solicitações inválidas ou incompatíveis. |
+| Importação e conciliação determinística | V9.1, 532c6cc, mesmo teste e .local/v91.log. Pedido 123 com dois recibos gerou uma correspondência; o relatório declarou 120 centavos devidos e 90 pagos, resultando em 30 residuais. |
+| Divergência rastreável e isolamento | Pedido 999 tinha recibo em outra tarefa. A linha persistida ficou sem vínculo; origem, competência e hash permitem identificar o relatório. |
+| Idempotência, autorização e auditoria do relatório | Concorrência e linhas reordenadas deixaram um resultado persistido. Quatro recusas registradas no PostgreSQL, incluindo alteração de conteúdo e conflito de competência. |
+| Preservação técnica | .local/v90-regression.log e .local/v91-regression.log registram 15/15 em cada rodada. Os registros das unidades documentam TypeScript, lint, recuperação da fila e HTTP local. |
+
+A conexão comercial real depende de autorização específica, autenticação da origem externa e confirmação da chave estável de reenvio. A reserva presidencial vigente passa de 10% para 5% da janela de cinco horas.
+
+**Missão 010 — primeira unidade proposta, sujeita à autorização presidencial.** Selecionar uma oferta e um canal orgânico para o piloto de 30 dias. Critério de abertura: uma ficha com evidência de elegibilidade, fonte, canal, responsável com mandato humano e regra de apuração de cancelamentos e custos para o fechamento. A aprovação da 009 encerra a integração sintética.
