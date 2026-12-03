@@ -118,3 +118,19 @@ Matriz do §8 do V8.9 consolidado. Escopo da qualificação: COM-01, pesquisa de
 **GOVERNANÇA** — Casos sintéticos com qwen3:4b compartilhado. Independência de revisão por identidade e mandato no mesmo modelo. Zero modelos residentes após descarregamento. Lia L4 e qualificação anterior de Dante preservadas. Gate 008 aberto.
 
 **CONTINUIDADE** — Confrontar os requisitos originais do Gate 008 com a matriz institucional, assinalando uma evidência por competência essencial à V1.0 e cada pendência obrigatória antes da decisão de encerramento.
+
+## V8.18 — decisão do Quality Gate 008
+
+Em 03/12/2026, o Gate 008 foi aprovado no escopo local e sintético da Missão 008. Conferência do V8.0, parte XX, §70, sobre main em aa03523. A revisão reutilizou as execuções identificadas abaixo. Nenhuma alteração de runtime foi necessária.
+
+| Grupo e critérios do §70 | Classificação e evidência |
+|---|---|
+| Equipe — 17 identidades, contratos individuais, competências, permissões e maturidade | Comprovados no escopo institucional. As cinco lideranças e as doze fichas individuais estão reconciliadas com db/002_directory.sql, WORKFORCE_IDENTITY_MASTER, AGENT_PERMISSION_MATRIX e AGENT_COMPETENCY_MATRIX. A migração 006 e a rodada run-rC9R8w identificam Lia em L4. V8.15–17 documentam as participações individuais de Rex, Ada, Nilo, Dante, Bia e Caio. Cadastro e alçada proposta não conferem execução. |
+| Runtime — worker, fila persistente, recuperação, cancelamento, limites, concorrência, idempotência e auditoria | Comprovados em tests/pilot.test.mjs, pilot-recovery.mjs e workforce-enablement.test.mjs. A rodada v817d.log registrou reinício, reenvio sem renovação, efeito [1,0] e revisão separada. O teste de transporte em v817-regression.log cobre cancelamento e prazo. |
+| Guardian — negação por padrão, ferramentas, argumentos, aprovação humana, proteção de acesso e ações proibidas | Comprovados pelas regressões de autorização e despacho em v817-regression.log, 15/15 no total. V8.11 e V8.12 confrontaram revisão e aceite exclusivo do fundador com estados SQL e Edge. |
+| Inteligência — modelo autorizado, execução real, contexto seletivo, saída validada, avaliação e primeiro piloto | Comprovados com qwen3:4b em loopback. V8.9 registrou 8/8 casos factuais. V8.10 demonstrou rejeição por divergência e persistência da proposta válida. V8.12 consolidou os 13 requisitos de Lia. V8.13 validou o compartilhamento por identidade. |
+| Conhecimento — recuperação autorizada, origem, memória governada e isolamento do Private-Vault | Comprovados para o caminho institucional. A leitura usa fontes permitidas, vinculadas a tarefa, mandato e identidade. operational-memory.test.mjs e rex-core.test.mjs cobrem origem, negação entre mandatos e ausência de entrega não autorizada. O caminho aprovado não oferece acesso livre a arquivos. |
+| Integração — Enterprise OS, sede com estado real e regressões essenciais | Comprovados nas rodadas run-4rMPEC e run-zmYPxU com Edge e PostgreSQL. V8.17 preservou os resultados com regressões técnicas, TypeScript, lint e roteiro PostgreSQL/HTTP. |
+| Governança — publicação, remotos, custo, reserva, Missões 009 e 011 | Encerramento local, sem remoto configurado, serviço contratado ou publicação. Missão 009 aguarda autorização; redesign reservado à 011. Saldo observado nesta revisão de 50% em cinco horas, acima da reserva de 10%. A V8.11 registra desvio histórico de encerramento anterior em 4%; a conformidade desta execução não apaga esse incidente. |
+
+A Missão 009 — Integrations depende de autorização presidencial. Primeira unidade proposta: definir e validar um contrato de entrada para uma integração comercial escolhida pelo fundador, usando dados sintéticos. Aceitação proposta: um evento autorizado gera um único registro rastreável, o reenvio gera zero registros adicionais e uma entrada fora do escopo é rejeitada. Especializações adicionais dos funcionários permanecem no backlog.
