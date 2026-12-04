@@ -38,7 +38,7 @@ export async function browserCheck({base, password, root}) {
     await page.getByLabel('Identificador').fill('teste_'+role);
     await page.getByLabel('Senha',{exact:true}).fill(credential);
     await page.getByRole('button',{name:'Entrar'}).click();
-    if (credential===password) await page.getByRole('heading',{name:'Rex Command'}).waitFor();
+    if (credential===password) {await page.getByRole('heading',{name:'Dashboard executivo'}).waitFor(); await page.goto(base+'/?area=rex');}
     else await page.getByRole('alert').filter({hasText:'Acesso recusado'}).waitFor();
   }
   async function openTasks() {

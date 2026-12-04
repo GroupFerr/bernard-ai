@@ -70,6 +70,7 @@ try{
      run(process.execPath,['--test','tests/generative-pilot.test.mjs'],{env:{...env,PGUSER:'bai_app'}});
      await (await import('../tests/generative-edge.mjs')).verifyGenerativeEdge({base,password,db:check,root});
    }
+   await (await import('../tests/commercial-edge.mjs')).verifyCommercial({base,password,db:check});
   }finally{await check.end();}
  }
  console.log('HTTP real: acesso protegido, login, dashboard e logout verificados.');

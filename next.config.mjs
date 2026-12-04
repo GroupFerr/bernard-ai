@@ -1,1 +1,1 @@
-export default { poweredByHeader: false, experimental: { cpus: 1 }, async headers() { return [{source:'/:path*',headers:[{key:'X-Frame-Options',value:'DENY'},{key:'X-Content-Type-Options',value:'nosniff'},{key:'Referrer-Policy',value:'no-referrer'}]}] } };
+export default { distDir: process.env.BAI_STAGED_BUILD==="1"?".next-staged":".next", poweredByHeader: false, experimental: { cpus: 1 }, async headers() { return [{source:'/:path*',headers:[{key:'X-Frame-Options',value:'DENY'},{key:'X-Content-Type-Options',value:'nosniff'},{key:'Referrer-Policy',value:'no-referrer'}]}] } };

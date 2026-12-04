@@ -11,7 +11,7 @@ test('Credencial: sal único, conferência e mínimo',async()=>{
 test('PostgreSQL: oferta, revisão e decisão humana com histórico transacional',async()=>{
  assert.match(process.env.PGDATABASE||'',/^bai_test_[0-9]+$/);
  try{
-  assert.deepEqual((await pool.query('SELECT version FROM migrations ORDER BY version')).rows,[{version:1},{version:2},{version:3},{version:4},{version:5},{version:6},{version:7},{version:8}]);
+  assert.deepEqual((await pool.query('SELECT version FROM migrations ORDER BY version')).rows,[{version:1},{version:2},{version:3},{version:4},{version:5},{version:6},{version:7},{version:8},{version:9}]);
   assert.deepEqual((await pool.query("SELECT id,qualification FROM workforce WHERE qualification IS NOT NULL")).rows,[{id:'COM-01',qualification:'L4'}]);
   const actors=[];
   for(const role of ['fundador','analista','revisor']){

@@ -15,11 +15,11 @@ export async function verifyGenerativeEdge({base,password,db,root}){
     await page.goto(base);await page.getByLabel('Identificador').fill('teste_'+role);
     await page.getByLabel('Senha',{exact:true}).fill(password);
     await page.getByRole('button',{name:'Entrar'}).click();
-    await page.getByRole('heading',{name:'Rex Command'}).waitFor();
+    await page.getByRole('heading',{name:'Dashboard executivo'}).waitFor();
   }
   async function logout(){await page.goto(base);await page.getByRole('button',{name:'Sair'}).click();await page.getByRole('heading',{name:'Acesso institucional'}).waitFor();}
   async function screens(label,stage){
-    for(const route of ['/','/headquarters']){
+    for(const route of ['/?area=rex','/headquarters']){
       await page.goto(base+route);await page.reload();
       const monitor=page.locator('section').filter({has:page.getByRole('heading',{name:'Piloto de análise de ofertas'})});
       for(const [id,text] of [[valid,label],[invalid,'Proposta bloqueada por divergência factual']]){
