@@ -51,6 +51,7 @@ export async function verifyCommercial({base,password,db}){
     await page.getByLabel('URL do produto').fill('https://example.invalid/item-sintetico');
     await page.getByRole('button',{name:'Cadastrar e solicitar preparação'}).click();
     await page.getByText(/Comissão depende de comprovação/).waitFor();
+    await (await import('./intelligence-edge.mjs')).verifyIntelligence(page,base,db);
     console.log('Edge e PostgreSQL: loja, produto, margem, revisão independente e aceite presidencial confirmados.');
   }finally{await browser.close();}
 }

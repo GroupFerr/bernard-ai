@@ -1,9 +1,10 @@
+import {Ads,Weekly,type Filters} from './intelligence';
 import Link from 'next/link';
 import {randomUUID} from 'node:crypto';
 import {pool} from '../lib/database';
 import {productRequest,registerStore} from './commercial-actions';
 
-export const commercialAreas={inicio:'Dashboard executivo',produtos:'Produtos',lojas:'Lojas e conexões',vendas:'Pedidos e vendas',ads:'Meta Ads',financeiro:'Financeiro',config:'Configurações e integrações'};
+export const commercialAreas={intel:'Inteligência semanal',inicio:'Dashboard executivo',produtos:'Produtos',lojas:'Lojas e conexões',vendas:'Pedidos e vendas',ads:'Meta Ads',financeiro:'Financeiro',config:'Configurações e integrações'};
 const money=(value:number|string|null)=>value===null?'A informar':new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'}).format(Number(value)/100);
 
 export async function ProductBrief({taskId}:{taskId:string}){
@@ -20,7 +21,9 @@ export async function ProductBrief({taskId}:{taskId:string}){
   </dl></section>;
 }
 
-export async function Commercial({area,founder}:{area:keyof typeof commercialAreas;founder:boolean}){
+export async function Commercial({area,founder,filters}:{area:keyof typeof commercialAreas;founder:boolean;filters:Filters}){
+  if(area==='intel')return <Weekly founder={founder}/>;
+  if(area==='ads')return <Ads founder={founder} filters={filters}/>;
   if(area==='inicio'){
     const {rows:[s]}=await pool.query(`SELECT count(*)::int AS products,count(*) FILTER(WHERE t.state='em_revisao')::int AS review,
       count(*) FILTER(WHERE t.state='aprovada')::int AS approved FROM commercial_products p JOIN tasks t ON t.id=p.task_id`);
