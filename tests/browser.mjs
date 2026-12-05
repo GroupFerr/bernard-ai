@@ -19,6 +19,7 @@ export async function browserCheck({base, password, root}) {
   const detail = page.locator('section').filter({has:page.getByRole('heading',{name:title,exact:true})});
   const state = detail.locator('small');
   let taskId;
+  let inspectedDesign=false;
 
   async function capture(stage) {
     for (const [width,height] of desktops) {
@@ -33,12 +34,30 @@ export async function browserCheck({base, password, root}) {
       await page.screenshot({path:join(root,stage+'-'+width+'.png'),fullPage:true});
     }
   }
+  async function designReview(){
+    await page.setViewportSize({width:1440,height:900});
+    for(const area of ['inicio','rex','intel','produtos','lojas','vendas','ads','financeiro','equipe','guardian','config','ofertas','headquarters']){
+      await page.goto(area==='headquarters'?base+'/headquarters':base+'/?area='+area);
+      await page.locator('h1').waitFor();
+      if(area==='headquarters')await page.locator('canvas').waitFor();
+      assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),area);
+      await page.screenshot({path:join(root,'visual-'+area+'.png')});
+    }
+    await page.goto(base+'/?area=inicio');
+    await page.getByRole('button',{name:'Recolher navegação'}).click();
+    await page.getByRole('button',{name:'Expandir navegação'}).click();
+    await page.setViewportSize({width:390,height:844});
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'dashboard móvel');
+    await page.screenshot({path:join(root,'visual-mobile.png')});
+    await page.setViewportSize({width:1440,height:900});
+    await page.goto(base+'/?area=rex');
+  }
   async function login(role, credential=password) {
     await page.goto(base);
     await page.getByLabel('Identificador').fill('teste_'+role);
     await page.getByLabel('Senha',{exact:true}).fill(credential);
     await page.getByRole('button',{name:'Entrar'}).click();
-    if (credential===password) {await page.getByRole('heading',{name:'Dashboard executivo'}).waitFor(); await page.goto(base+'/?area=rex');}
+    if (credential===password) {await page.getByRole('heading',{name:'Dashboard executivo'}).waitFor(); await page.goto(base+'/?area=rex');if(role==='fundador'&&!inspectedDesign){await designReview();inspectedDesign=true;}}
     else await page.getByRole('alert').filter({hasText:'Acesso recusado'}).waitFor();
   }
   async function openTasks() {

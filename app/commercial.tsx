@@ -1,4 +1,5 @@
 import {Ads,Weekly,type Filters} from './intelligence';
+import Tower from './tower';
 import Link from 'next/link';
 import {randomUUID} from 'node:crypto';
 import {pool} from '../lib/database';
@@ -27,7 +28,8 @@ export async function Commercial({area,founder,filters}:{area:keyof typeof comme
   if(area==='inicio'){
     const {rows:[s]}=await pool.query(`SELECT count(*)::int AS products,count(*) FILTER(WHERE t.state='em_revisao')::int AS review,
       count(*) FILTER(WHERE t.state='aprovada')::int AS approved FROM commercial_products p JOIN tasks t ON t.id=p.task_id`);
-    return <><section className="metrics">{[['Produtos',s.products],['Em revisão',s.review],['Aprovados internamente',s.approved]].map(([label,n])=><div key={label}><small>{label}</small><strong>{n}</strong></div>)}</section><section className="panel"><h2>Atividade operacional</h2><p><Link href="/?area=produtos">Abrir catálogo e solicitar preparação</Link></p><Link href="/?area=rex">Abrir Rex Command</Link></section></>;
+    const stages=(await pool.query('SELECT t.state,count(*)::int AS n FROM commercial_products p JOIN tasks t ON t.id=p.task_id GROUP BY t.state')).rows;
+    return <><section className="command-hero"><div><small>COMANDO PRESIDENCIAL</small><h2>Visão de operações</h2><p>Do produto selecionado à decisão presidencial.</p><Link href="/?area=intel">Abrir inteligência semanal <span aria-hidden>↗</span></Link></div><Tower/></section><section className="metrics">{[['Produtos',s.products],['Em revisão',s.review],['Aprovados internamente',s.approved]].map(([label,n])=><div key={label}><small>{label}</small><strong>{n}</strong></div>)}</section><section className="panel pipeline"><h2>Fluxo de preparação</h2>{Object.entries({registrada:'Entrada',analisada:'Em análise',em_revisao:'Revisão',aguarda_aceite:'Aceite',aprovada:'Aprovada',recusada:'Recusada'}).map(([key,label])=>{const n=stages.find(r=>r.state===key)?.n??0;return <div key={key}><span>{label}</span><meter min={0} max={Math.max(1,s.products)} value={n} aria-label={label}/><strong>{n}</strong></div>})}</section><section className="panel"><h2>Atividade operacional</h2><p><Link href="/?area=produtos">Abrir catálogo e solicitar preparação</Link></p><Link href="/?area=rex">Abrir Rex Command</Link></section></>;
   }
   if(area==='produtos'||area==='lojas'){
     const stores=(await pool.query('SELECT id,name FROM commercial_stores ORDER BY name')).rows;

@@ -1,5 +1,5 @@
 'use client';
-import {useState,useTransition} from 'react';
+import {useEffect,useRef,useState,useTransition} from 'react';
 import {useRouter} from 'next/navigation';
 import Link from 'next/link';
 import {floors} from '../../lib/hq-floors';
@@ -15,7 +15,23 @@ export default function Directory({people,divisions,tasks,asOf}:{people:Person[]
 
   const norm=(s:string)=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('pt-BR');
   const matches=(s:string)=>norm(s).includes(norm(query.trim()));
-  function go(n:number){select(n);inspect('');}
+  const audio=useRef<AudioContext|null>(null);
+  const [sound,setSound]=useState(false);
+  useEffect(()=>()=>{if(audio.current)void audio.current.close().catch(()=>{});},[]);
+  async function toggleSound(){
+    if(sound){setSound(false);return;}
+    try{audio.current??=new AudioContext();await audio.current.resume();setSound(true);}catch{setSound(false);}
+  }
+  function go(n:number){
+    if(n!==floor&&sound&&audio.current?.state==='running'){
+      const ctx=audio.current,t=ctx.currentTime,osc=ctx.createOscillator(),gain=ctx.createGain();
+      osc.frequency.setValueAtTime(n>floor?440:550,t);osc.frequency.setValueAtTime(n>floor?550:440,t+.08);
+      gain.gain.setValueAtTime(.001,t);gain.gain.linearRampToValueAtTime(.045,t+.02);gain.gain.exponentialRampToValueAtTime(.001,t+.18);
+      osc.connect(gain);gain.connect(ctx.destination);osc.start(t);osc.stop(t+.19);
+      osc.onended=()=>{osc.disconnect();gain.disconnect();};
+    }
+    select(n);inspect('');
+  }
   return <><div className="hq-grid"><section className="panel"><label>Buscar andar, identidade ou divisão<input type="search" value={query} onChange={e=>search(e.target.value)}/></label>
   <label>Nível<select value={floor} onChange={e=>go(Number(e.target.value))}>{floors.map((name,i)=><option key={i} value={i}>{i===0?'Térreo':i} · {name}</option>)}</select></label>
   {query.trim()&&<section><h2>Resultados</h2>{floors.flatMap((n,i)=>matches(i+' '+n)?[<button key={i} onClick={()=>go(i)}>{i} · {n}</button>]:[])}
@@ -24,7 +40,7 @@ export default function Directory({people,divisions,tasks,asOf}:{people:Person[]
   <h2>Divisões</h2><p>{divisions.join(' · ')}</p></section>
   <section className="panel"><h2>{floor===0?'Térreo':'Andar '+floor} · {floors[floor]}</h2>
   <Scene floor={floor} people={residents} onFloor={go} onPerson={inspect}/>
-  <p>Planta esquemática provisória. Interiores e avatares aguardam aprovação artística.</p>
+  <button className="quiet" aria-pressed={sound} onClick={toggleSound}>Som do elevador · {sound?'ligado':'desligado'}</button>
   <h3>Diretório do nível</h3>{residents.map(p=><button key={p.id} onClick={()=>inspect(p.id)}>{p.name}</button>)}{!residents.length&&<p>Sem identidade digital vinculada a este nível.</p>}
   {selected&&<p role="status">{selected.name} · {selected.position} · {selected.division||'Diretoria'} · Supervisão: {selected.supervisor}.
     {' '}{selected.qualification==='L4'?'L4 · Inteligência generativa validada.':selected.deterministic_verified?'L3 · Execução determinística verificada.':selected.id==='COM-01'?'L2 · Piloto configurado.':'L0 · Identidade cadastrada.'}

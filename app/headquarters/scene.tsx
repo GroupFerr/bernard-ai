@@ -36,10 +36,36 @@ export default function Scene({floor,people,onFloor,onPerson}:{floor:number;peop
     const room=new pixi.Container();world.addChild(room);room.position.set(115+offset,48);room.scale.set(zoom);
     block(room,0,0,380,155,0x243a50);block(room,8,10,364,135,0x132438);
     for(let x=12;x<360;x+=20)for(let y=14;y<140;y+=20)block(room,x,y,18,18,0x192e43);
+    // Back wall, skyline and window mullions use the same integer pixel grid as the stations.
+    block(room,8,4,364,40,0x23334c);
+    for(let x=16;x<327;x+=52){
+      block(room,x,8,48,30,0x718699);block(room,x+2,10,44,26,0x315982);
+      for(let j=0;j<6;j++){
+        const height=5+(j*7+x+floor)%14;
+        block(room,x+3+j*7,36-height,6,height,0x172b41);
+        block(room,x+4+j*7,34-height+3,2,2,0xd8be80);
+      }
+      block(room,x+23,9,3,28,0x192a3d);
+    }
+    block(room,8,40,364,3,0xc3a86c);
+    for(const x of [16,344]){
+      block(room,x,104,14,6,0x142032);block(room,x+2,99,10,8,0xa57e57);
+      block(room,x+6,85,2,15,0x806b46);block(room,x+1,88,7,7,0x437362);
+      block(room,x+6,82,7,9,0x638e70);block(room,x+9,88,6,6,0x376a5d);
+    }
+    block(room,280,112,43,12,0x304459);block(room,281,109,41,4,0x738292);
+    block(room,284,124,4,5,0x152438);block(room,316,124,4,5,0x152438);
+    if(!people.length){
+      block(room,95,80,106,16,0x674d38);block(room,93,76,110,10,0xb19162);
+      for(const x of [101,131,161]){block(room,x,67,18,7,0x456079);block(room,x,92,18,8,0x34495f);}
+    }
     const desks=people.length;
     for(let i=0;i<desks;i++){
-      const station=new pixi.Container();room.addChild(station);station.position.set(24+(i%4)*82,34+Math.floor(i/4)*50);
+      const station=new pixi.Container();room.addChild(station);station.position.set(32+(i%4)*80,52+Math.floor(i/4)*46);
       block(station,0,10,54,16,0xa87c36);block(station,9,0,28,13,0x0b1620);block(station,12,2,22,8,0x91c9ef);block(station,18,28,17,10,0x47627c);
+      block(station,25,16,12,4,0x667a8d);block(station,19,18,9,10,0xb89d77);
+      block(station,19,16,9,4,0x403b3d);block(station,17,27,13,8,0x47698d);
+      block(station,18,35,4,4,0x192635);block(station,25,35,4,4,0x192635);
       station.eventMode='static';station.cursor='pointer';station.on('pointertap',()=>actions.current.onPerson(people[i].id));
     }
     app.render();
