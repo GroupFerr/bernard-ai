@@ -51,6 +51,22 @@ export async function verifyCommercial({base,password,db}){
     await page.getByLabel('URL do produto').fill('https://example.invalid/item-sintetico');
     await page.getByRole('button',{name:'Cadastrar e solicitar preparação'}).click();
     await page.getByText(/Comissão depende de comprovação/).waitFor();
+    await page.goto(base+'/?area=afiliados');
+    await page.getByText('Vincular link oficial de divulgação').click();
+    await page.getByLabel('Link de afiliado',{exact:true}).fill('https://meli.la/ensaio-local');
+    await page.getByRole('button',{name:'Salvar link'}).click();
+    await page.getByRole('link',{name:/Abrir link de Mercado Livre/}).waitFor();
+    const report={name:'extrato-teste.csv',mimeType:'text/csv',buffer:Buffer.from('referencia;data;venda_brl;comissao_brl\nsintetico-01;2026-01-10;100,00;8,50')};
+    for(const expected of [1,0]){
+      await page.getByLabel('Arquivo CSV deste produto').setInputFiles(report);
+      await page.getByRole('button',{name:'Importar vendas'}).click();
+      await page.getByRole('status').filter({hasText:expected+' vendas novas'}).waitFor();
+    }
+    const conflict={...report,buffer:Buffer.from('referencia;data;venda_brl;comissao_brl\na-novo;2026-01-10;20;2\nsintetico-01;2026-01-10;100;99')};
+    await page.getByLabel('Arquivo CSV deste produto').setInputFiles(conflict);
+    await page.getByRole('button',{name:'Importar vendas'}).click();
+    await page.getByRole('alert').filter({hasText:'dados diferentes'}).waitFor();
+    assert.deepEqual((await db.query('SELECT count(*)::int n,sum(commission_cents)::int commission FROM affiliate_sales')).rows,[{n:1,commission:850}]);
     await (await import('./intelligence-edge.mjs')).verifyIntelligence(page,base,db);
     console.log('Edge e PostgreSQL: loja, produto, margem, revisão independente e aceite presidencial confirmados.');
   }finally{await browser.close();}

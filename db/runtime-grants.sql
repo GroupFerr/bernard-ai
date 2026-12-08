@@ -11,6 +11,8 @@ GRANT INSERT(task_id,issuer,agent_id,capability,task_version,mode,parent_mandate
 GRANT SELECT,UPDATE(enabled,changed_by,changed_at) ON pilot_policy TO bai_app;
 GRANT INSERT(actor,enabled) ON pilot_policy_events TO bai_app;
 GRANT SELECT, INSERT ON integration_receipts TO bai_app;
+GRANT SELECT,INSERT,UPDATE(program,referral_url,recorded_by,recorded_at) ON affiliate_destinations TO bai_app;
+GRANT SELECT,INSERT ON affiliate_sales TO bai_app;
 GRANT SELECT,INSERT ON opportunity_photos,weekly_opportunities,commercial_editions,ads_projects,ads_observations TO bai_app;
 GRANT UPDATE(task_id) ON weekly_opportunities TO bai_app;
 GRANT SELECT,INSERT ON commercial_stores,commercial_products TO bai_app;

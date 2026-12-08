@@ -36,13 +36,17 @@ export async function browserCheck({base, password, root}) {
   }
   async function designReview(){
     await page.setViewportSize({width:1440,height:900});
-    for(const area of ['inicio','rex','intel','produtos','lojas','vendas','ads','financeiro','equipe','guardian','config','ofertas','headquarters']){
+    for(const area of ['inicio','afiliados','rex','intel','produtos','lojas','vendas','ads','financeiro','equipe','guardian','config','ofertas','headquarters']){
       await page.goto(area==='headquarters'?base+'/headquarters':base+'/?area='+area);
       await page.locator('h1').waitFor();
       if(area==='headquarters')await page.locator('canvas').waitFor();
       assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),area);
       await page.screenshot({path:join(root,'visual-'+area+'.png')});
     }
+    await page.goto(base+'/?area=inicio');
+    await page.getByRole('button',{name:'Menu',exact:true}).click();
+    await page.getByRole('dialog').getByRole('link',{name:/Central de afiliados/}).click();
+    await page.getByRole('heading',{name:'Central de afiliados',exact:true}).waitFor();
     await page.goto(base+'/?area=inicio');
     await page.getByRole('button',{name:'Recolher navegação'}).click();
     await page.getByRole('button',{name:'Expandir navegação'}).click();

@@ -2,7 +2,7 @@ import Link from 'next/link';
 import {pool} from '../lib/database';
 import {fields,indicators,measures,modes} from '../lib/intelligence';
 import {intelligenceAction} from './intelligence-actions';
-export type Filters={project?:string;from?:string;to?:string};
+export type Filters={modo?:string;importados?:string;project?:string;from?:string;to?:string};
 function Entry({name,type='text',required=true}:{name:string;type?:string;required?:boolean}){
  return <label>{name}<input name={name} type={type} required={required} maxLength={500}/></label>;
 }
